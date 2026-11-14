@@ -50,6 +50,7 @@
   .nav { display:flex; align-items:center; justify-content:space-between; padding:12px 16px 8px; border-bottom:0.5px solid var(--border); background:var(--bg2); position:sticky; top:0; z-index:100; }
   .nav-title { font-size:17px; font-weight:600; letter-spacing:-0.3px; color:var(--text); }
   .nav-btn { width:36px; height:36px; border-radius:50%; background:var(--bg4); border:0.5px solid var(--border-light); color:var(--text); display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; }
+  .nav-lang { font-size:12px; font-weight:700; letter-spacing:.5px; }
 
   /* SCROLL */
   .scroll { flex:1; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:16px; padding-bottom:calc(40px + env(safe-area-inset-bottom)); }
@@ -144,6 +145,14 @@
   .settings-note { font-size:13px; color:var(--text3); margin-bottom:6px; padding:0 4px; }
   .settings-link { background:none; border:none; color:var(--accent); font-size:15px; cursor:pointer; padding:0; }
 
+  /* LANGUAGE SELECTOR */
+  .lang-seg { display:flex; gap:4px; flex-shrink:0; }
+  .lang-opt { padding:6px 10px; border-radius:16px; border:1px solid var(--border-light); background:var(--bg); color:var(--text2); font-size:13px; font-weight:500; cursor:pointer; white-space:nowrap; }
+  .lang-opt.active { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  /* Reklam/satın alma öğeleri yalnızca native uygulamada görünür */
+  body:not(.native) .native-only { display:none; }
+  .example-btn { margin-top:10px; background:none; border:1px solid var(--accent); color:var(--accent); border-radius:16px; padding:6px 12px; font-size:13px; font-weight:600; cursor:pointer; }
+
   /* TOGGLE */
   .toggle { position:relative; width:51px; height:31px; flex-shrink:0; }
   .toggle input { opacity:0; width:0; height:0; position:absolute; }
@@ -179,24 +188,24 @@
 
 <!-- NAV -->
 <div class="nav">
-  <div style="width:36px"></div>
-  <div class="nav-title">Kelime Bulma Makinesi</div>
-  <button class="nav-btn" onclick="openSettings()" aria-label="Ayarlar">⚙️</button>
+  <button class="nav-btn nav-lang" id="navLangBtn" onclick="toggleLang()" data-i18n-aria="langSwitchAria">TR</button>
+  <div class="nav-title" data-i18n="appName">Kelime Bulma Makinesi</div>
+  <button class="nav-btn" onclick="openSettings()" data-i18n-aria="settings" aria-label="Ayarlar">⚙️</button>
 </div>
 
 <!-- MAIN SCROLL -->
 <div class="scroll" id="mainScroll">
   <div class="input-group">
-    <input id="lettersInput" class="field" type="text" placeholder="Harfler (Joker: x)" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="syncLetters()" onkeydown="if(event.key==='Enter')findWords()">
+    <input id="lettersInput" class="field" type="text" data-i18n-ph="lettersPh" placeholder="Harfler (Joker: ?)" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="syncLetters()" onkeydown="if(event.key==='Enter')findWords()">
     <div class="filter-row">
-      <input id="startsWith" class="field field-small" type="text" placeholder="Başında" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-      <input id="contains"   class="field field-small" type="text" placeholder="İçinde"  autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
-      <input id="endsWith"   class="field field-small" type="text" placeholder="Sonunda" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+      <input id="startsWith" class="field field-small" type="text" data-i18n-ph="startsPh"   placeholder="Başında" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+      <input id="contains"   class="field field-small" type="text" data-i18n-ph="containsPh" placeholder="İçinde"  autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
+      <input id="endsWith"   class="field field-small" type="text" data-i18n-ph="endsPh"     placeholder="Sonunda" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false">
     </div>
   </div>
   <div class="btn-row">
-    <button class="btn btn-primary" onclick="findWords()">Kelimeleri Bul</button>
-    <button class="btn btn-danger"  onclick="clearAll()">Temizle</button>
+    <button class="btn btn-primary" onclick="findWords()" data-i18n="find">Kelimeleri Bul</button>
+    <button class="btn btn-danger"  onclick="clearAll()" data-i18n="clear">Temizle</button>
   </div>
   <div id="resultsArea"></div>
 </div>
@@ -208,36 +217,39 @@
     <div class="modal-word"  id="modalWord"></div>
     <div class="modal-meta"  id="modalMeta"></div>
     <div class="modal-score-badge" id="modalScore"></div>
-    <div class="modal-section-title">ANLAMI</div>
+    <div class="modal-section-title" data-i18n="meaningTitle">ANLAMI</div>
     <div class="modal-meaning" id="modalMeaning"></div>
-    <button class="modal-close" onclick="closeModal()">Kapat</button>
+    <button class="modal-close" onclick="closeModal()" data-i18n="close">Kapat</button>
   </div>
 </div>
 
 <!-- SETTINGS OVERLAY -->
 <div class="settings-overlay" id="settingsOverlay">
   <div class="settings-nav">
-    <button class="settings-back" onclick="closeSettings()">← Geri</button>
-    <span style="font-size:17px;font-weight:600;margin-left:8px;color:var(--text)">Ayarlar</span>
+    <button class="settings-back" onclick="closeSettings()" data-i18n="back">← Geri</button>
+    <span style="font-size:17px;font-weight:600;margin-left:8px;color:var(--text)" data-i18n="settings">Ayarlar</span>
   </div>
   <div class="settings-body">
 
-    <p class="settings-note">Sözlük</p>
+    <p class="settings-note" data-i18n="secDictionary">Sözlük</p>
     <div class="settings-group">
       <div class="settings-row">
-        <span class="settings-label">🇹🇷 Sözlük Dili</span>
-        <span class="settings-value">Türkçe (TDK)</span>
+        <span class="settings-label" data-i18n="dictLang">🇹🇷 Sözlük Dili</span>
+        <div class="lang-seg" role="group">
+          <button class="lang-opt" data-lang="tr" onclick="setLang('tr')">🇹🇷 Türkçe</button>
+          <button class="lang-opt" data-lang="en" onclick="setLang('en')">🇬🇧 English</button>
+        </div>
       </div>
       <div class="settings-row">
-        <span class="settings-label">📚 Kelime Sayısı</span>
-        <span class="settings-value" id="wordCountSetting">yükleniyor…</span>
+        <span class="settings-label" data-i18n="wordCount">📚 Kelime Sayısı</span>
+        <span class="settings-value" id="wordCountSetting" data-i18n="loadingShort">yükleniyor…</span>
       </div>
     </div>
 
-    <p class="settings-note">Görünüm</p>
+    <p class="settings-note" data-i18n="secAppearance">Görünüm</p>
     <div class="settings-group">
       <div class="settings-row">
-        <span class="settings-label">📖 Açıklamaları Göster</span>
+        <span class="settings-label" data-i18n="showHelp">📖 Açıklamaları Göster</span>
         <label class="toggle">
           <input type="checkbox" id="showHelpToggle" onchange="toggleHelp(this.checked)" checked>
           <div class="toggle-track"></div>
@@ -248,50 +260,59 @@
         <div class="theme-grid">
           <button class="theme-btn" data-theme="gece" onclick="setTheme('gece')">
             <div class="theme-swatch" style="background:linear-gradient(135deg,#0a1628,#1a3060)"></div>
-            <span class="theme-label">Gece</span>
+            <span class="theme-label" data-i18n="themeGece">Gece</span>
           </button>
           <button class="theme-btn" data-theme="siyah" onclick="setTheme('siyah')">
             <div class="theme-swatch" style="background:linear-gradient(135deg,#000,#262626)"></div>
-            <span class="theme-label">Siyah</span>
+            <span class="theme-label" data-i18n="themeSiyah">Siyah</span>
           </button>
           <button class="theme-btn" data-theme="zumrut" onclick="setTheme('zumrut')">
             <div class="theme-swatch" style="background:linear-gradient(135deg,#051a10,#1a4a30)"></div>
-            <span class="theme-label">Zümrüt</span>
+            <span class="theme-label" data-i18n="themeZumrut">Zümrüt</span>
           </button>
           <button class="theme-btn" data-theme="mor" onclick="setTheme('mor')">
             <div class="theme-swatch" style="background:linear-gradient(135deg,#0f0520,#2d1860)"></div>
-            <span class="theme-label">Mor</span>
+            <span class="theme-label" data-i18n="themeMor">Mor</span>
           </button>
           <button class="theme-btn" data-theme="gunduz" onclick="setTheme('gunduz')">
             <div class="theme-swatch" style="background:linear-gradient(135deg,#f0f4f8,#d0dae8)"></div>
-            <span class="theme-label">Gündüz</span>
+            <span class="theme-label" data-i18n="themeGunduz">Gündüz</span>
           </button>
         </div>
       </div>
     </div>
 
-    <p class="settings-note">İletişim</p>
+    <p class="settings-note native-only" data-i18n="secPremium">Premium</p>
+    <div class="settings-group native-only" id="premiumSettingsBox">
+      <div class="settings-row"><span class="settings-label" style="font-size:14px;color:var(--text2)" data-i18n="loadingEllipsis">Yükleniyor…</span></div>
+    </div>
+
+    <p class="settings-note" data-i18n="secContact">İletişim</p>
     <div class="settings-group">
       <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:10px">
-        <span class="settings-label" style="font-size:14px">Görüş, öneri veya hata bildirimi için:</span>
-        <textarea id="contactMsg" class="contact-textarea" rows="3" placeholder="Mesajınızı buraya yazın…"></textarea>
-        <button class="contact-send" onclick="sendContact()">✉️ Gönder</button>
+        <span class="settings-label" style="font-size:14px" data-i18n="contactPrompt">Görüş, öneri veya hata bildirimi için:</span>
+        <textarea id="contactMsg" class="contact-textarea" rows="3" data-i18n-ph="contactPh" placeholder="Mesajınızı buraya yazın…"></textarea>
+        <button class="contact-send" onclick="sendContact()" data-i18n="send">✉️ Gönder</button>
       </div>
     </div>
 
-    <p class="settings-note">Hakkında</p>
+    <p class="settings-note" data-i18n="secAbout">Hakkında</p>
     <div class="settings-group">
       <div class="settings-row">
-        <button class="settings-link" onclick="openPrivacy()">Gizlilik Politikası</button>
+        <button class="settings-link" onclick="openPrivacy()" data-i18n="privacy">Gizlilik Politikası</button>
         <span style="color:var(--text3);font-size:14px">›</span>
       </div>
       <div class="settings-row">
-        <button class="settings-link" onclick="openTerms()">Kullanım Koşulları</button>
+        <button class="settings-link" onclick="openTerms()" data-i18n="terms">Kullanım Koşulları</button>
+        <span style="color:var(--text3);font-size:14px">›</span>
+      </div>
+      <div class="settings-row native-only">
+        <button class="settings-link" onclick="openPrivacyOptions()" data-i18n="adConsent">Reklam Rıza Tercihleri</button>
         <span style="color:var(--text3);font-size:14px">›</span>
       </div>
       <div class="settings-row">
-        <span class="settings-label" style="font-size:14px;color:var(--text2)">Versiyon</span>
-        <span class="settings-value">1.0</span>
+        <span class="settings-label" style="font-size:14px;color:var(--text2)" data-i18n="version">Versiyon</span>
+        <span class="settings-value" id="appVersion"></span>
       </div>
     </div>
 
@@ -301,66 +322,475 @@
 <!-- PRIVACY POLICY OVERLAY -->
 <div class="legal-overlay" id="privacyOverlay">
   <div class="legal-nav">
-    <button class="settings-back" onclick="closePrivacy()">← Geri</button>
-    <span style="font-size:17px;font-weight:600;margin-left:8px;color:var(--text)">Gizlilik Politikası</span>
+    <button class="settings-back" onclick="closePrivacy()" data-i18n="back">← Geri</button>
+    <span style="font-size:17px;font-weight:600;margin-left:8px;color:var(--text)" data-i18n="privacy">Gizlilik Politikası</span>
   </div>
-  <div class="legal-body">
-    <h2>Veri Toplama</h2>
-    <p>Kelime Bulma Makinesi uygulaması herhangi bir kişisel veri toplamaz. Girdiğiniz harfler ve tercihleriniz yalnızca cihazınızda saklanır; hiçbir sunucuya gönderilmez.</p>
-    <h2>Yerel Depolama</h2>
-    <p>Uygulama, tema tercihinizi ve açıklama gösterme ayarınızı hatırlamak için yalnızca tarayıcının yerel depolamasını (localStorage) kullanır. Bu veriler cihazınızda kalır ve üçüncü taraflarla paylaşılmaz.</p>
-    <h2>Kelime Anlamları</h2>
-    <p>Kelimelerin anlamları, bir kelimeye dokunulduğunda TDK'nın herkese açık API'si üzerinden anlık olarak çekilir. Bu istek yalnızca kelimeyi içerir; kullanıcıya ait hiçbir bilgi iletilmez.</p>
-    <h2>İletişim</h2>
-    <p>Ayarlar bölümündeki iletişim formu aracılığıyla gönderilen mesajlar doğrudan e-posta uygulamanıza yönlendirilir. Bu mesajlar uygulama tarafından saklanmaz veya işlenmez.</p>
-    <h2>Değişiklikler</h2>
-    <p>Bu politika gerektiğinde güncellenebilir. Önemli değişiklikler uygulama içinde duyurulur.</p>
-    <p style="color:var(--text3);font-size:13px">Son güncelleme: Mayıs 2025</p>
-  </div>
+  <div class="legal-body" data-i18n-html="privacyBody"></div>
 </div>
 
 <!-- TERMS OF USE OVERLAY -->
 <div class="legal-overlay" id="termsOverlay">
   <div class="legal-nav">
-    <button class="settings-back" onclick="closeTerms()">← Geri</button>
-    <span style="font-size:17px;font-weight:600;margin-left:8px;color:var(--text)">Kullanım Koşulları</span>
+    <button class="settings-back" onclick="closeTerms()" data-i18n="back">← Geri</button>
+    <span style="font-size:17px;font-weight:600;margin-left:8px;color:var(--text)" data-i18n="terms">Kullanım Koşulları</span>
   </div>
-  <div class="legal-body">
+  <div class="legal-body" data-i18n-html="termsBody"></div>
+</div>
+
+<script>
+// ===== AdMob =====
+// App ID: ca-app-pub-9271842222864866~1494913632 (AndroidManifest.xml)
+//
+// ⚠️ GEÇİCİ TEST MODU ⚠️
+// AdMob paneli, uygulama Play Store'da (Production) herkese açık olarak
+// listelenmediği için mağazayla eşleştirilemiyor ve reklam sunumunu kısıtlıyor
+// ("İnceleme gerekli" uyarısı). Bunu Kapalı test sırasında atlayıp reklam
+// entegrasyon kodunun doğru çalıştığını doğrulamak için Google'ın herkese açık
+// TEST reklam birimini kullanıyoruz (her zaman dolu gelir).
+//
+// Production'a geçiş: mağaza eşleştirmesi/inceleme artık geçerli olacağı için
+// gerçek reklam ID'sine dönüldü (20 Ağustos 2026).
+const AD_TEST_MODE = false;
+const ADMOB_INTERSTITIAL_ID = AD_TEST_MODE
+  ? 'ca-app-pub-3940256099942544/1033173712' // Google genel TEST interstitial ID'si (Android)
+  : 'ca-app-pub-9271842222864866/1087719521'; // Gerçek reklam birimi
+let interstitialReady = false;
+
+async function initAdMob() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.isNativePlatform || !Capacitor.isNativePlatform()) return;
+  const { AdMob } = Capacitor.Plugins;
+  if (!AdMob) return;
+  try {
+    await AdMob.initialize();
+
+    // ===== UMP / AB-İngiltere Rıza (Consent) Akışı =====
+    // Google'ın AB Kullanıcı Onayı politikası gereği, kişiselleştirilmiş reklam
+    // göstermeden önce EEA/İngiltere/İsviçre'deki kullanıcılardan onay alınmalı.
+    // NOT: requestConsentInfo(), AdMob panelinde "Gizlilik ve Mesajlaşma"
+    // bölümünde en az bir mesaj/form yayınlanmamışsa "Publisher misconfiguration"
+    // hatası fırlatır. Bu yüzden rıza akışını ayrı bir try/catch'e alıyoruz ki
+    // panel tarafında bir eksiklik/gecikme olsa bile reklam yükleme tamamen
+    // durmasın (consent akışı başarısız olursa reklam göstermeye devam ederiz).
+    let canRequestAds = true;
+    try {
+      let consentInfo = await AdMob.requestConsentInfo();
+      if (consentInfo.isConsentFormAvailable && consentInfo.status === 'REQUIRED') {
+        await AdMob.showConsentForm();
+        consentInfo = await AdMob.requestConsentInfo();
+      }
+      canRequestAds = consentInfo.canRequestAds !== false;
+    } catch (consentErr) {
+      console.error('Rıza (consent) akışı başarısız, reklam yine de denenecek:', consentErr);
+    }
+    if (!canRequestAds) {
+      // Kullanıcı reklam gösterimine izin vermedi; reklam hazırlamadan çık.
+      return;
+    }
+
+    if (localStorage.getItem('adFree') === 'true') return; // Reklamsız satın alınmış
+    await AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID });
+    interstitialReady = true;
+  } catch (e) {
+    console.error('AdMob başlatma hatası:', e);
+  }
+}
+
+async function showInterstitialAd() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.Plugins || !Capacitor.Plugins.AdMob || !interstitialReady) return;
+  const { AdMob } = Capacitor.Plugins;
+  try {
+    interstitialReady = false;
+    await AdMob.showInterstitial();
+    await AdMob.prepareInterstitial({ adId: ADMOB_INTERSTITIAL_ID });
+    interstitialReady = true;
+  } catch (e) {
+    console.error('AdMob gösterim hatası:', e);
+  }
+}
+
+// Kullanıcının Ayarlar > Hakkında bölümünden reklam rıza tercihini
+// istediği zaman değiştirebilmesi için (Google'ın zorunlu tuttuğu bir seçenek).
+async function openPrivacyOptions() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.Plugins || !Capacitor.Plugins.AdMob) {
+    alert(t('consentOnlyInApp'));
+    return;
+  }
+  const { AdMob } = Capacitor.Plugins;
+  try {
+    await AdMob.showPrivacyOptionsForm();
+  } catch (e) {
+    console.error('Gizlilik tercihleri formu açılamadı:', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initAdMob);
+</script>
+
+<script>
+// ===== Reklamsız Sürüm Satın Alma (RevenueCat + Google Play Billing) =====
+// TODO: RevenueCat panelinden (app.revenuecat.com) alacağınız Android Public API
+// Key'i buraya yazın. Bkz. teslim edilen kurulum talimatları.
+const RC_API_KEY = 'goog_GDrewGsRiUdZzGUxQoQWVkvJGMA';
+const RC_ENTITLEMENT_ID = 'ad_free'; // RevenueCat panelinde oluşturduğunuz entitlement kimliği
+let removeAdsPackage = null; // Satın alınabilir paket (fiyatıyla birlikte)
+
+function setAdFree(isAdFree) {
+  localStorage.setItem('adFree', isAdFree ? 'true' : 'false');
+  interstitialReady = isAdFree ? false : interstitialReady;
+  renderPremiumSettings();
+}
+
+async function initPurchases() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.isNativePlatform || !Capacitor.isNativePlatform()) {
+    renderPremiumSettings();
+    return;
+  }
+  const { Purchases } = Capacitor.Plugins;
+  if (!Purchases) {
+    renderPremiumSettings();
+    return;
+  }
+  try {
+    await Purchases.configure({ apiKey: RC_API_KEY });
+    await refreshAdFreeStatus();
+    const offerings = await Purchases.getOfferings();
+    const pkgs = offerings?.current?.availablePackages || [];
+    removeAdsPackage = pkgs[0] || null;
+  } catch (e) {
+    console.error('Satın alma sistemi başlatılamadı:', e);
+  } finally {
+    renderPremiumSettings();
+  }
+}
+
+async function refreshAdFreeStatus() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.Plugins || !Capacitor.Plugins.Purchases) return;
+  const { Purchases } = Capacitor.Plugins;
+  try {
+    const { customerInfo } = await Purchases.getCustomerInfo();
+    setAdFree(!!customerInfo.entitlements.active[RC_ENTITLEMENT_ID]);
+  } catch (e) {
+    console.error('Satın alma durumu okunamadı:', e);
+  }
+}
+
+async function purchaseRemoveAds() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.Plugins || !Capacitor.Plugins.Purchases || !removeAdsPackage) {
+    alert(t('purchaseUnavailable'));
+    return;
+  }
+  const { Purchases } = Capacitor.Plugins;
+  try {
+    const { customerInfo } = await Purchases.purchasePackage({ aPackage: removeAdsPackage });
+    setAdFree(!!customerInfo.entitlements.active[RC_ENTITLEMENT_ID]);
+  } catch (e) {
+    if (!e || e.userCancelled !== true) {
+      console.error('Satın alma başarısız:', e);
+      alert(t('purchaseFailed'));
+    }
+  }
+}
+
+async function restorePurchases() {
+  const Capacitor = window.Capacitor;
+  if (!Capacitor || !Capacitor.Plugins || !Capacitor.Plugins.Purchases) return;
+  const { Purchases } = Capacitor.Plugins;
+  try {
+    const { customerInfo } = await Purchases.restorePurchases();
+    const isAdFree = !!customerInfo.entitlements.active[RC_ENTITLEMENT_ID];
+    setAdFree(isAdFree);
+    alert(isAdFree ? t('restoreOk') : t('restoreNone'));
+  } catch (e) {
+    console.error('Satın alımlar geri yüklenemedi:', e);
+    alert(t('restoreFailed'));
+  }
+}
+
+function renderPremiumSettings() {
+  const box = document.getElementById('premiumSettingsBox');
+  if (!box) return;
+  const adFree = localStorage.getItem('adFree') === 'true';
+  if (adFree) {
+    box.innerHTML = '<div class="settings-row"><span class="settings-label">' + t('adFreeActive') + '</span></div>';
+    return;
+  }
+  const priceLabel = removeAdsPackage?.product?.priceString
+    ? ` (${removeAdsPackage.product.priceString})`
+    : '';
+  box.innerHTML =
+    '<div class="settings-row"><button class="settings-link" onclick="purchaseRemoveAds()">' + t('removeAds') + priceLabel + '</button></div>' +
+    '<div class="settings-row"><button class="settings-link" onclick="restorePurchases()">' + t('restore') + '</button></div>';
+}
+
+document.addEventListener('DOMContentLoaded', initPurchases);
+</script>
+
+<script>
+const APP_VERSION = '1.5'; // android/app/build.gradle versionName ile aynı tutun
+
+// ===== Arayüz Metinleri =====
+// Statik öğeler data-i18n (textContent), data-i18n-html (innerHTML),
+// data-i18n-ph (placeholder) ve data-i18n-aria (aria-label) ile bağlanır.
+const STRINGS = {
+  tr: {
+    appName: 'Kelime Bulma Makinesi',
+    settings: 'Ayarlar',
+    langSwitchAria: 'Dili değiştir (English)',
+    lettersPh: 'Harfler (Joker: ?)',
+    startsPh: 'Başında', containsPh: 'İçinde', endsPh: 'Sonunda',
+    find: 'Kelimeleri Bul', clear: 'Temizle', close: 'Kapat', back: '← Geri',
+    meaningTitle: 'ANLAMI',
+    loading: 'Yükleniyor', loadingEllipsis: 'Yükleniyor…', loadingShort: 'yükleniyor…',
+    wordsLoadError: 'Kelime listesi yüklenemedi.',
+    noMeaning: 'Anlam bulunamadı.',
+    tdkError: 'TDK sözlüğüne bağlanılamadı.<br><small style="color:var(--text3)">İnternet bağlantısını kontrol edin.</small>',
+    lettersN: '{n} harf', other: 'Diğer', sectionN: '{n} HARFLİ KELİMELER',
+    backToResults: '↑ Sonuçlara Dön', pointsN: '{n} puan',
+    enterLettersTitle: 'Harfleri gir', enterLettersSub: 'Üstteki kutuya harflerini yaz ve Kelimeleri Bul\'a bas',
+    helpOffTitle: 'Harfleri Gir', helpOffSub: 'Elindeki harfleri yaz ve Kelimeleri Bul\'a bas',
+    noResultsTitle: 'Kelime bulunamadı',
+    noResultsSub: 'Bu harflerle oluşturulabilecek kelime bulunamadı. Farklı harfler deneyin veya joker (?) kullanın.',
+    exampleLetters: 'GYFTRAE', tryExample: '▶ Örneği dene: {letters}',
+    hintHowTitle: 'Nasıl Kullanılır?',
+    hintHowBody: 'Elindeki harfleri üst kutuya yaz, <strong>Kelimeleri Bul</strong>\'a bas. Joker için <strong>?</strong> kullan. Başında / İçinde / Sonunda filtrelerine yazdıkların, el harflerine eklenerek çalışır.',
+    hintJokerTitle: 'Joker Harf — ?',
+    hintJokerBody: 'Elinde olmayan bir harfin yerine <strong>?</strong> yaz. Örneğin elin <strong>GYFTRAE</strong> ise <strong>GYFTRAE?</strong> yazarsan, ? herhangi bir harf yerine geçer. Joker harfler puan sayılmaz ve sonuçlarda <span style="color:#ffd700;font-style:italic;font-weight:700">altın</span> rengiyle gösterilir.',
+    hintStartTitle: 'Başında Filtresi',
+    hintStartBody: 'Kelimeni belirli harflerle başlatmak istersen "Başında" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>RLKTAE</strong> ve başında <strong>DE</strong> ise DELİK, DERE, DERT gibi "DE" ile başlayan kelimeler bulunur.',
+    hintContainsTitle: 'İçinde Filtresi',
+    hintContainsBody: 'Kelimenin belirli harfleri içermesini istersen "İçinde" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>MNRAE</strong> ve içinde <strong>ER</strong> ise KEMER, NEMER gibi "ER" içeren kelimeler bulunur.',
+    hintEndTitle: 'Sonunda Filtresi',
+    hintEndBody: 'Kelimeni belirli harflerle bitirmek istersen "Sonunda" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>RSTAE</strong> ve sonunda <strong>AK</strong> ise TARAK, KASNAK gibi "AK" ile biten kelimeler bulunur.',
+    secDictionary: 'Sözlük', dictLang: '🇹🇷 Sözlük Dili', wordCount: '📚 Kelime Sayısı', wordsN: '{n} kelime',
+    secAppearance: 'Görünüm', showHelp: '📖 Açıklamaları Göster',
+    themeGece: 'Gece', themeSiyah: 'Siyah', themeZumrut: 'Zümrüt', themeMor: 'Mor', themeGunduz: 'Gündüz',
+    secPremium: 'Premium',
+    adFreeActive: '✅ Reklamsız sürüm etkin', removeAds: '🚫 Reklamları Kaldır', restore: '↻ Satın Alımları Geri Yükle',
+    purchaseUnavailable: 'Satın alma şu anda kullanılamıyor. Lütfen daha sonra tekrar deneyin.',
+    purchaseFailed: 'Satın alma tamamlanamadı. Lütfen tekrar deneyin.',
+    restoreOk: 'Satın alımınız geri yüklendi.', restoreNone: 'Geri yüklenecek bir satın alım bulunamadı.',
+    restoreFailed: 'Satın alımlar geri yüklenemedi. Lütfen tekrar deneyin.',
+    consentOnlyInApp: 'Bu seçenek yalnızca uygulama içinde kullanılabilir.',
+    secContact: 'İletişim', contactPrompt: 'Görüş, öneri veya hata bildirimi için:',
+    contactPh: 'Mesajınızı buraya yazın…', send: '✉️ Gönder', contactSubject: 'Kelime Bulma Makinesi — Geri Bildirim',
+    secAbout: 'Hakkında', privacy: 'Gizlilik Politikası', terms: 'Kullanım Koşulları',
+    adConsent: 'Reklam Rıza Tercihleri', version: 'Versiyon',
+    privacyBody: `
+    <h2>Veri Toplama</h2>
+    <p>Kelime Bulma Makinesi kendi tarafında herhangi bir kişisel veri toplamaz. Girdiğiniz harfler ve tercihleriniz yalnızca cihazınızda saklanır; hiçbir sunucuya gönderilmez.</p>
+    <h2>Yerel Depolama</h2>
+    <p>Uygulama, tema ve dil tercihinizi, açıklama gösterme ayarınızı ve reklamsız sürüm durumunuzu hatırlamak için cihazınızın yerel depolamasını (localStorage) kullanır. Bu veriler cihazınızda kalır ve üçüncü taraflarla paylaşılmaz.</p>
+    <h2>Reklamlar ve Satın Alma</h2>
+    <p>Uygulama, ücretsiz kalabilmesi için Google AdMob ile reklam gösterir; AdMob bunun için reklam kimliği gibi sınırlı teknik veriler işleyebilir. AB/İngiltere/İsviçre kullanıcılarına onay formu gösterilir; tercihinizi Ayarlar → Reklam Rıza Tercihleri'nden değiştirebilirsiniz. Reklamları kaldırmak için yapılan tek seferlik satın alma, Google Play Faturalandırma ve RevenueCat aracılığıyla işlenir; ödeme bilgileriniz uygulama tarafından görülmez. Ayrıntılar için <a href="#" onclick="openFullPrivacy();return false;" style="color:var(--accent)">tam Gizlilik Politikamıza</a> bakabilirsiniz.</p>
+    <h2>Kelime Anlamları</h2>
+    <p>Kelimelerin anlamları, bir kelimeye dokunulduğunda anlık olarak çekilir: Türkçe kelimeler için TDK'nın, İngilizce kelimeler için Free Dictionary API'nin (dictionaryapi.dev) herkese açık hizmeti kullanılır. Bu istek yalnızca kelimeyi içerir; kullanıcıya ait hiçbir bilgi iletilmez.</p>
+    <h2>İletişim</h2>
+    <p>Ayarlar bölümündeki iletişim formu aracılığıyla gönderilen mesajlar doğrudan e-posta uygulamanıza yönlendirilir. Bu mesajlar uygulama tarafından saklanmaz veya işlenmez.</p>
+    <h2>Değişiklikler</h2>
+    <p>Bu politika gerektiğinde güncellenebilir. Önemli değişiklikler uygulama içinde duyurulur.</p>
+    <p style="color:var(--text3);font-size:13px">Son güncelleme: Kasım 2026</p>`,
+    termsBody: `
     <h2>Kabul</h2>
     <p>Bu uygulamayı kullanarak aşağıdaki koşulları kabul etmiş sayılırsınız.</p>
     <h2>Kullanım Amacı</h2>
-    <p>Kelime Bulma Makinesi, Türkçe kelime oyunlarında (Scrabble, Kelime Avı vb.) yardımcı olmak amacıyla tasarlanmış kişisel kullanıma yönelik bir araçtır. Ticari amaçla kullanılamaz.</p>
+    <p>Kelime Bulma Makinesi, Türkçe ve İngilizce kelime oyunlarında (Scrabble, Kelime Avı vb.) yardımcı olmak amacıyla tasarlanmış kişisel kullanıma yönelik bir araçtır. Ticari amaçla kullanılamaz.</p>
     <h2>Sözlük İçeriği</h2>
-    <p>Uygulama TDK Güncel Türkçe Sözlük verilerinden yararlanmaktadır. Tüm kelime hakları TDK'ya aittir. Sözlükte bulunmayan veya yanlış sonuçlar için sorumluluk kabul edilmez.</p>
+    <p>Uygulama, Türkçe için TDK Güncel Türkçe Sözlük verilerinden, İngilizce için kamu malı ENABLE kelime listesinden yararlanmaktadır. Türkçe kelime hakları TDK'ya aittir. Sözlükte bulunmayan veya yanlış sonuçlar için sorumluluk kabul edilmez.</p>
+    <h2>Reklamlar ve Satın Alma</h2>
+    <p>Uygulama, ücretsiz kullanılabilmesi için reklam gösterir. "Reklamları Kaldır" satın alması, Google Play üzerinden tek seferlik olarak yapılır ve satın alan Google hesabına bağlıdır; iadeler Google Play'in kendi iade politikasına tabidir.</p>
     <h2>Hizmet Değişiklikleri</h2>
     <p>Uygulama önceden haber verilmeksizin güncellenebilir, değiştirilebilir veya kaldırılabilir.</p>
     <h2>Sorumluluk Sınırı</h2>
     <p>Uygulama "olduğu gibi" sunulmaktadır. Kullanımdan doğabilecek sonuçlar kullanıcının sorumluluğundadır.</p>
     <h2>İletişim</h2>
     <p>Koşullarla ilgili sorularınız için Ayarlar → İletişim bölümünü kullanabilirsiniz.</p>
-    <p style="color:var(--text3);font-size:13px">Son güncelleme: Mayıs 2025</p>
-  </div>
-</div>
+    <p style="color:var(--text3);font-size:13px">Son güncelleme: Kasım 2026</p>`,
+  },
+  en: {
+    appName: 'Word Finder',
+    settings: 'Settings',
+    langSwitchAria: 'Switch language (Türkçe)',
+    lettersPh: 'Letters (wildcard: ?)',
+    startsPh: 'Starts with', containsPh: 'Contains', endsPh: 'Ends with',
+    find: 'Find Words', clear: 'Clear', close: 'Close', back: '← Back',
+    meaningTitle: 'DEFINITION',
+    loading: 'Loading', loadingEllipsis: 'Loading…', loadingShort: 'loading…',
+    wordsLoadError: 'Could not load the word list.',
+    noMeaning: 'No definition found.',
+    tdkError: 'Could not reach the dictionary.<br><small style="color:var(--text3)">Check your internet connection.</small>',
+    lettersN: '{n} letters', other: 'Other', sectionN: '{n}-LETTER WORDS',
+    backToResults: '↑ Back to results', pointsN: '{n} points',
+    enterLettersTitle: 'Enter your letters', enterLettersSub: 'Type your letters in the box above and tap Find Words',
+    helpOffTitle: 'Enter Your Letters', helpOffSub: 'Type the letters on your rack and tap Find Words',
+    noResultsTitle: 'No words found',
+    noResultsSub: 'No words can be made with these letters. Try different letters or use a wildcard (?).',
+    exampleLetters: 'RETAINS', tryExample: '▶ Try an example: {letters}',
+    hintHowTitle: 'How to Use',
+    hintHowBody: 'Type your letters in the top box and tap <strong>Find Words</strong>. Use <strong>?</strong> (or <strong>. * -</strong>) as a wildcard. Letters you type in the Starts with / Contains / Ends with filters are added to your rack.',
+    hintJokerTitle: 'Wildcard — ? (or . * -)',
+    hintJokerBody: 'Type <strong>?</strong> (or <strong>.</strong> <strong>*</strong> <strong>-</strong>) for a letter you don\'t have. For example, if your rack is <strong>RETAINS</strong>, type <strong>RETAINS?</strong> and the ? can stand for any letter. X is a real letter in English. Wildcards score no points and are shown in <span style="color:#ffd700;font-style:italic;font-weight:700">gold</span>.',
+    hintStartTitle: 'Starts With',
+    hintStartBody: 'To make words that begin with certain letters, use the "Starts with" box. These letters are added to your rack. For example, with <strong>RTAE</strong> and starts with <strong>ST</strong> you get START, STARE, STATER and other words beginning with "ST".',
+    hintContainsTitle: 'Contains',
+    hintContainsBody: 'To make words that contain certain letters, use the "Contains" box. These letters are added to your rack. For example, with <strong>MNRAE</strong> and contains <strong>ER</strong> you get EARNER, MEANER, NAMER and other words containing "ER".',
+    hintEndTitle: 'Ends With',
+    hintEndBody: 'To make words that end with certain letters, use the "Ends with" box. These letters are added to your rack. For example, with <strong>RSTAE</strong> and ends with <strong>ING</strong> you get STARING, RESTING, TEARING and other words ending in "ING".',
+    secDictionary: 'Dictionary', dictLang: '🇬🇧 Dictionary', wordCount: '📚 Word Count', wordsN: '{n} words',
+    secAppearance: 'Appearance', showHelp: '📖 Show Tips',
+    themeGece: 'Night', themeSiyah: 'Black', themeZumrut: 'Emerald', themeMor: 'Purple', themeGunduz: 'Day',
+    secPremium: 'Premium',
+    adFreeActive: '✅ Ad-free version active', removeAds: '🚫 Remove Ads', restore: '↻ Restore Purchases',
+    purchaseUnavailable: 'Purchases are not available right now. Please try again later.',
+    purchaseFailed: 'The purchase could not be completed. Please try again.',
+    restoreOk: 'Your purchase has been restored.', restoreNone: 'No purchases to restore were found.',
+    restoreFailed: 'Purchases could not be restored. Please try again.',
+    consentOnlyInApp: 'This option is only available in the app.',
+    secContact: 'Contact', contactPrompt: 'Feedback, suggestions or bug reports:',
+    contactPh: 'Type your message here…', send: '✉️ Send', contactSubject: 'Word Finder — Feedback',
+    secAbout: 'About', privacy: 'Privacy Policy', terms: 'Terms of Use',
+    adConsent: 'Ad Consent Preferences', version: 'Version',
+    privacyBody: `
+    <h2>Data Collection</h2>
+    <p>Word Finder does not collect any personal data on its own. The letters you enter and your preferences are stored only on your device and are never sent to a server.</p>
+    <h2>Local Storage</h2>
+    <p>The app uses your device's local storage (localStorage) only to remember your theme and language, your tips setting and your ad-free status. This data stays on your device and is not shared with third parties.</p>
+    <h2>Ads and Purchases</h2>
+    <p>To stay free, the app shows ads through Google AdMob; AdMob may process limited technical data such as the advertising ID. Users in the EU/UK/Switzerland are shown a consent form, and you can change your choice under Settings → Ad Consent Preferences. The one-time purchase to remove ads is processed through Google Play Billing and RevenueCat; the app never sees your payment details. See our <a href="#" onclick="openFullPrivacy();return false;" style="color:var(--accent)">full Privacy Policy</a> for details.</p>
+    <h2>Word Definitions</h2>
+    <p>Definitions are fetched when you tap a word: from the public TDK service for Turkish words, and from the public Free Dictionary API (dictionaryapi.dev) for English words. The request contains only the word; no information about you is sent.</p>
+    <h2>Contact</h2>
+    <p>Messages sent through the contact form in Settings open directly in your email app. The app does not store or process these messages.</p>
+    <h2>Changes</h2>
+    <p>This policy may be updated when needed. Significant changes will be announced in the app.</p>
+    <p style="color:var(--text3);font-size:13px">Last updated: November 2026</p>`,
+    termsBody: `
+    <h2>Acceptance</h2>
+    <p>By using this app, you agree to the following terms.</p>
+    <h2>Purpose</h2>
+    <p>Word Finder is a tool for personal use, designed to help with Turkish and English word games (Scrabble-style games and similar). It may not be used for commercial purposes.</p>
+    <h2>Dictionary Content</h2>
+    <p>The app uses data from the TDK Güncel Türkçe Sözlük for Turkish and the public-domain ENABLE word list for English. Rights to the Turkish word data belong to TDK. No responsibility is accepted for missing or incorrect results.</p>
+    <h2>Ads and Purchases</h2>
+    <p>The app shows ads so it can be used for free. The "Remove Ads" purchase is a one-time purchase made through Google Play and is tied to the Google account that bought it; refunds are subject to Google Play's refund policy.</p>
+    <h2>Service Changes</h2>
+    <p>The app may be updated, changed or removed without prior notice.</p>
+    <h2>Limitation of Liability</h2>
+    <p>The app is provided "as is". Any consequences of its use are the user's responsibility.</p>
+    <h2>Contact</h2>
+    <p>For questions about these terms, use Settings → Contact.</p>
+    <p style="color:var(--text3);font-size:13px">Last updated: November 2026</p>`,
+  },
+};
 
-<script>
-let TURKISH_WORDS = [];
-
-async function loadWords() {
-  try {
-    const res = await fetch('./kelimeler.txt');
-    const text = await res.text();
-    TURKISH_WORDS = text.trim().split('\n').map(w => w.trim()).filter(Boolean);
-  } catch(e) { console.error('Kelime listesi yüklenemedi:', e); }
+function t(key, vars) {
+  let s = (STRINGS[currentLang] && STRINGS[currentLang][key]) ?? STRINGS.tr[key] ?? key;
+  if (vars) for (const k in vars) s = s.split('{' + k + '}').join(vars[k]);
+  return s;
 }
 
-const SC = {A:1,B:3,C:4,Ç:4,D:3,E:1,F:7,G:5,Ğ:8,H:5,I:2,İ:1,J:10,K:1,L:1,M:2,N:1,O:2,Ö:7,P:5,R:1,S:2,Ş:4,T:1,U:2,Ü:3,V:7,Y:3,Z:4};
+function applyStrings() {
+  document.documentElement.lang = currentLang;
+  document.title = t('appName');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = t(el.dataset.i18nHtml); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  document.querySelectorAll('[data-i18n-aria]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+  document.querySelectorAll('.lang-opt').forEach(btn =>
+    btn.classList.toggle('active', btn.dataset.lang === currentLang)
+  );
+  document.getElementById('navLangBtn').textContent = currentLang.toUpperCase();
+  document.getElementById('appVersion').textContent = APP_VERSION;
+  updateWordCount();
+  if (typeof renderPremiumSettings === 'function') renderPremiumSettings();
+  // Sonuçlar varsa setLang() onları zaten runSearch() ile yeni dilde çizer.
+  if (!currentResults.length) showEmpty('','');
+}
+
+// ===== Dil / Sözlük =====
+// Kelime listeleri words-tr.js (TURKISH_WORDS) ve words-en.js (ENGLISH_WORDS)
+// dosyalarındadır; yalnızca seçilen dilin dosyası yüklenir (lazy-load).
+// Kayıtlı dil yoksa: daha önce kullanılmış kurulum (searchCount/theme var) → 'tr'
+// (dil desteğinden önceki sürümler yalnızca Türkçeydi); yeni kurulum → cihaz dili.
+function initialLang() {
+  const saved = localStorage.getItem('lang');
+  if (saved === 'tr' || saved === 'en') return saved;
+  const existingUser = localStorage.getItem('searchCount') !== null || localStorage.getItem('theme') !== null;
+  const lang = existingUser ? 'tr' : (navigator.language.startsWith('tr') ? 'tr' : 'en');
+  localStorage.setItem('lang', lang);
+  return lang;
+}
+let currentLang = initialLang();
+const WORD_FILES = { tr: './words-tr.js', en: './words-en.js' };
+const wordLoads = {};
+const wordLoadFailed = {};
+
+function loadWords(lang = currentLang) {
+  if (!wordLoads[lang]) {
+    wordLoadFailed[lang] = false;
+    wordLoads[lang] = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = WORD_FILES[lang];
+      s.onload = resolve;
+      s.onerror = () => { delete wordLoads[lang]; s.remove(); reject(new Error(WORD_FILES[lang])); };
+      document.head.appendChild(s);
+    }).catch(e => { wordLoadFailed[lang] = true; console.error('Kelime listesi yüklenemedi:', e); });
+  }
+  return wordLoads[lang];
+}
+
+function getActiveWords() {
+  if (currentLang === 'en') return typeof ENGLISH_WORDS !== 'undefined' ? ENGLISH_WORDS : [];
+  return typeof TURKISH_WORDS !== 'undefined' ? TURKISH_WORDS : [];
+}
+
+async function setLang(lang) {
+  if (!WORD_FILES[lang]) return;
+  currentLang = lang;
+  localStorage.setItem('lang', lang);
+  await loadWords(lang);
+  updateWordCount();
+  syncLetters();
+  ['startsWith','contains','endsWith'].forEach(id => {
+    const el = document.getElementById(id);
+    el.value = normalize(el.value);
+  });
+  if (currentResults.length) runSearch();
+  applyStrings();
+}
+
+function toggleLang() {
+  setLang(currentLang === 'tr' ? 'en' : 'tr');
+}
+
+function updateWordCount() {
+  const n = getActiveWords().length;
+  document.getElementById('wordCountSetting').textContent = n
+    ? t('wordsN', { n: n.toLocaleString(currentLang) })
+    : t(wordLoadFailed[currentLang] ? 'wordsLoadError' : 'loadingShort');
+}
+
+const SCORES_TR = {A:1,B:3,C:4,Ç:4,D:3,E:1,F:7,G:5,Ğ:8,H:5,I:2,İ:1,J:10,K:1,L:1,M:2,N:1,O:2,Ö:7,P:5,R:1,S:2,Ş:4,T:1,U:2,Ü:3,V:7,Y:3,Z:4};
+const SCORES_EN = {A:1,E:1,I:1,L:1,N:1,O:1,R:1,S:1,T:1,U:1,D:2,G:2,B:3,C:3,M:3,P:3,F:4,H:4,V:4,W:4,Y:4,K:5,J:8,X:8,Q:10,Z:10};
 
 function scoreWord(w, wilds=[]) {
-  return w.split('').reduce((s,c,i) => s + (wilds.includes(i) ? 0 : (SC[c]||0)), 0);
+  const sc = currentLang === 'en' ? SCORES_EN : SCORES_TR;
+  return w.split('').reduce((s,c,i) => s + (wilds.includes(i) ? 0 : (sc[c]||0)), 0);
 }
 
+// Joker her iki dilde de '?' karakterine çevrilir.
+// tr: X (geriye uyumluluk), ? . * joker; en: X gerçek harf, ? . * - joker.
 function normalize(s) {
-  return s.replace(/i/g,'İ').replace(/ı/g,'I').toUpperCase().replace(/\s/g,'');
+  s = s.replace(/\s/g,'');
+  if (currentLang === 'en') {
+    return s.toUpperCase().replace(/[?.*\-]/g,'?').replace(/[^A-Z?]/g,'');
+  }
+  return s.toLocaleUpperCase('tr').replace(/[X?.*]/g,'?');
 }
 
 function canMake(word, pool) {
@@ -371,7 +801,7 @@ function canMake(word, pool) {
     const idx = p.indexOf(ch);
     if (idx !== -1) { p.splice(idx, 1); }
     else {
-      const j = p.indexOf('X');
+      const j = p.indexOf('?');
       if (j !== -1) { p.splice(j, 1); wilds.push(i); }
       else return null;
     }
@@ -389,20 +819,30 @@ function syncLetters() {
 
 function filterToRegex(f, anchor) {
   if (!f) return null;
-  const pat = f.split('').map(c => c === 'X' ? '.' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
+  const pat = f.split('').map(c => c === '?' ? '.' : c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('');
   if (anchor === 'start') return new RegExp('^' + pat);
   if (anchor === 'end')   return new RegExp(pat + '$');
   return new RegExp(pat);
 }
 
 function findWords() {
+  const searchCount = (parseInt(localStorage.getItem('searchCount') || '0', 10)) + 1;
+  localStorage.setItem('searchCount', String(searchCount));
+  const adFree = localStorage.getItem('adFree') === 'true';
+  if (!adFree && searchCount % 5 === 0) {
+    showInterstitialAd();
+  }
+  runSearch();
+}
+
+function runSearch() {
   const raw = normalize(document.getElementById('lettersInput').value).replace(/-/g, '');
   const sw  = normalize(document.getElementById('startsWith').value);
   const ct  = normalize(document.getElementById('contains').value);
   const ew  = normalize(document.getElementById('endsWith').value);
 
   if (!raw) {
-    showEmpty('Harfleri gir', "Üstteki kutuya harflerini yaz ve Kelimeleri Bul\'a bas");
+    showEmpty(t('enterLettersTitle'), t('enterLettersSub'));
     return;
   }
 
@@ -419,10 +859,10 @@ function findWords() {
 
   const seen = new Set();
   const matched = [];
-  TURKISH_WORDS.forEach(word => {
+  getActiveWords().forEach(word => {
     if (word === 'STRIP') return;
     if (seen.has(word)) return;
-    if (word.length < 2) return;
+    if (word.length < 2 || word.length > fullPool.length) return;
     if (swRe && !swRe.test(word)) return;
     if (ewRe && !ewRe.test(word)) return;
     if (ctRe && !ctRe.test(word)) return;
@@ -442,7 +882,7 @@ function findWords() {
 function renderResults(list) {
   const area = document.getElementById('resultsArea');
   if (!list.length) {
-    area.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">Kelime bulunamadı</div><div class="empty-sub">Bu harflerle oluşturulabilecek kelime bulunamadı. Farklı harfler deneyin veya joker (x) kullanın.</div></div>';
+    area.innerHTML = '<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">' + t('noResultsTitle') + '</div><div class="empty-sub">' + t('noResultsSub') + '</div></div>';
     return;
   }
 
@@ -453,16 +893,16 @@ function renderResults(list) {
   const hasOther = lens.length > 4;
 
   let pillsHTML = topLens.map(len =>
-    `<div class="len-pill" onclick="scrollToLen(${len},this)">${len} harf</div>`
+    `<div class="len-pill" onclick="scrollToLen(${len},this)">${t('lettersN', {n: len})}</div>`
   ).join('');
-  if (hasOther) pillsHTML += `<div class="len-pill" onclick="scrollToLen('other',this)">Diğer</div>`;
+  if (hasOther) pillsHTML += `<div class="len-pill" onclick="scrollToLen('other',this)">${t('other')}</div>`;
 
   let sectionsHTML = '';
   lens.forEach((len, idx) => {
     const aid = idx < 4 ? `len-${len}` : (idx === 4 ? 'len-other' : `len-x-${len}`);
     // "Sonuçlara Dön" button only for sections after the first (idx > 0)
-    const backBtn = idx === 0 ? '' : `<button class="back-to-top-btn" onclick="scrollToTop()">↑ Sonuçlara Dön</button>`;
-    sectionsHTML += `<div class="section-anchor" id="${aid}"></div><div class="section-header-row"><span class="section-header">${len} HARFLİ KELİMELER</span>${backBtn}</div><div class="word-list">`;
+    const backBtn = idx === 0 ? '' : `<button class="back-to-top-btn" onclick="scrollToTop()">${t('backToResults')}</button>`;
+    sectionsHTML += `<div class="section-anchor" id="${aid}"></div><div class="section-header-row"><span class="section-header">${t('sectionN', {n: len})}</span>${backBtn}</div><div class="word-list">`;
     byLen[len].forEach((item, i) => {
       const wordHtml = item.word.split('').map((c,pi) =>
         item.wilds.includes(pi) ? `<span class="wild-letter">${c}</span>` : c
@@ -505,56 +945,33 @@ function showEmpty(title, sub) {
 
   const showHelp = localStorage.getItem('showHelp') !== 'false';
   if (!showHelp) {
-    area.innerHTML = `<div class="empty"><div class="empty-icon">🔡</div><div class="empty-title">Harfleri Gir</div><div class="empty-sub">Elindeki harfleri yaz ve Kelimeleri Bul\'a bas</div></div>`;
+    area.innerHTML = `<div class="empty"><div class="empty-icon">🔡</div><div class="empty-title">${t('helpOffTitle')}</div><div class="empty-sub">${t('helpOffSub')}</div></div>`;
     return;
   }
 
-  area.innerHTML = `
+  const card = (icon, key, extra = '') => `
     <div class="hint-card">
       <div class="hint-row">
-        <div class="hint-icon">📖</div>
+        <div class="hint-icon">${icon}</div>
         <div class="hint-content">
-          <h3>Nasıl Kullanılır?</h3>
-          <p>Elindeki harfleri üst kutuya yaz, <strong>Kelimeleri Bul</strong>\'a bas. Joker için <strong>x</strong> kullan. Başında / İçinde / Sonunda filtrelerine yazdıkların, el harflerine eklenerek çalışır.</p>
-        </div>
-      </div>
-    </div>
-    <div class="hint-card">
-      <div class="hint-row">
-        <div class="hint-icon">🃏</div>
-        <div class="hint-content">
-          <h3>Joker Harf — x</h3>
-          <p>Elinde olmayan bir harfin yerine <strong>x</strong> yaz. Örneğin elin <strong>GYFTRAE</strong> ise <strong>GYFTRAEX</strong> yazarsan, x herhangi bir harf yerine geçer. Joker harfler puan sayılmaz ve sonuçlarda <span style="color:#ffd700;font-style:italic;font-weight:700">altın</span> rengiyle gösterilir.</p>
-        </div>
-      </div>
-    </div>
-    <div class="hint-card">
-      <div class="hint-row">
-        <div class="hint-icon">⬅️</div>
-        <div class="hint-content">
-          <h3>Başında Filtresi</h3>
-          <p>Kelimeni belirli harflerle başlatmak istersen "Başında" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>RLKTAE</strong> ve başında <strong>DE</strong> ise DELİK, DERE, DERT gibi "DE" ile başlayan kelimeler bulunur.</p>
-        </div>
-      </div>
-    </div>
-    <div class="hint-card">
-      <div class="hint-row">
-        <div class="hint-icon">🔍</div>
-        <div class="hint-content">
-          <h3>İçinde Filtresi</h3>
-          <p>Kelimenin belirli harfleri içermesini istersen "İçinde" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>MNRAE</strong> ve içinde <strong>ER</strong> ise KEMER, NEMER gibi "ER" içeren kelimeler bulunur.</p>
-        </div>
-      </div>
-    </div>
-    <div class="hint-card">
-      <div class="hint-row">
-        <div class="hint-icon">➡️</div>
-        <div class="hint-content">
-          <h3>Sonunda Filtresi</h3>
-          <p>Kelimeni belirli harflerle bitirmek istersen "Sonunda" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>RSTAE</strong> ve sonunda <strong>AK</strong> ise TARAK, KASNAK gibi "AK" ile biten kelimeler bulunur.</p>
+          <h3>${t(key + 'Title')}</h3>
+          <p>${t(key + 'Body')}</p>${extra}
         </div>
       </div>
     </div>`;
+  const exampleBtn = `<button class="example-btn" onclick="tryExample()">${t('tryExample', {letters: t('exampleLetters')})}</button>`;
+  area.innerHTML =
+    card('📖', 'hintHow', exampleBtn) +
+    card('🃏', 'hintJoker') +
+    card('⬅️', 'hintStart') +
+    card('🔍', 'hintContains') +
+    card('➡️', 'hintEnd');
+}
+
+function tryExample() {
+  document.getElementById('lettersInput').value = t('exampleLetters');
+  syncLetters();
+  findWords();
 }
 
 function clearAll() {
@@ -565,16 +982,44 @@ function clearAll() {
 
 function openModal(word, wilds=[]) {
   document.getElementById('modalWord').textContent  = word;
-  document.getElementById('modalMeta').textContent  = word.length + ' harf';
-  document.getElementById('modalScore').innerHTML   = '🎯 ' + scoreWord(word, wilds) + ' puan';
-  document.getElementById('modalMeaning').innerHTML = '<span class="loading-dots">Yükleniyor</span>';
+  document.getElementById('modalMeta').textContent  = t('lettersN', {n: word.length});
+  document.getElementById('modalScore').innerHTML   = '🎯 ' + t('pointsN', {n: scoreWord(word, wilds)});
+  document.getElementById('modalMeaning').innerHTML = '<span class="loading-dots">' + t('loading') + '</span>';
   document.getElementById('modalOverlay').classList.add('open');
   fetchMeaning(word);
 }
 
 function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
 
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// İngilizce: Free Dictionary API. Önce her sözcük türünden ilk tanım,
+// sonra kalan tanımlarla en fazla 3 satır.
+async function fetchMeaningEn(word) {
+  const box = document.getElementById('modalMeaning');
+  const stillOpen = () => document.getElementById('modalWord').textContent === word;
+  try {
+    const res = await fetch('https://api.dictionaryapi.dev/api/v2/entries/en/' + encodeURIComponent(word.toLowerCase()), {signal:AbortSignal.timeout(6000)});
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const meanings = (Array.isArray(data) ? data : []).flatMap(e => e.meanings || []);
+    const picked = [];
+    meanings.forEach(m => { if (m.definitions?.[0]?.definition) picked.push([m.partOfSpeech, m.definitions[0].definition]); });
+    meanings.forEach(m => (m.definitions || []).slice(1).forEach(d => { if (d.definition) picked.push([m.partOfSpeech, d.definition]); }));
+    if (!stillOpen()) return;
+    if (!picked.length) { box.textContent = t('noMeaning'); return; }
+    box.innerHTML = picked.slice(0,3).map(([pos, def], i) =>
+      (i+1) + '. ' + (pos ? '<em style="color:var(--text2)">' + escapeHtml(pos) + '</em> — ' : '') + escapeHtml(def)
+    ).join('<br><br>');
+  } catch {
+    if (stillOpen()) box.textContent = t('noMeaning');
+  }
+}
+
 async function fetchMeaning(word) {
+  if (currentLang === 'en') return fetchMeaningEn(word);
   try {
     const q = word.toLowerCase()
       .replace(/İ/g,'i').replace(/I/g,'ı').replace(/Ğ/g,'ğ')
@@ -585,11 +1030,10 @@ async function fetchMeaning(word) {
       document.getElementById('modalMeaning').innerHTML =
         data[0].anlamlarListe.slice(0,3).map((a,i) => (i+1)+'. '+a.anlam).join('<br><br>');
     } else {
-      document.getElementById('modalMeaning').textContent = 'Anlam bulunamadı.';
+      document.getElementById('modalMeaning').textContent = t('noMeaning');
     }
   } catch {
-    document.getElementById('modalMeaning').innerHTML =
-      'TDK sözlüğüne bağlanılamadı.<br><small style="color:var(--text3)">İnternet bağlantısını kontrol edin.</small>';
+    document.getElementById('modalMeaning').innerHTML = t('tdkError');
   }
 }
 
@@ -612,25 +1056,31 @@ function toggleHelp(checked) {
 function sendContact() {
   const msg = document.getElementById('contactMsg').value.trim();
   if (!msg) return;
-  const subject = encodeURIComponent('Kelime Bulma Makinesi — Geri Bildirim');
+  const subject = encodeURIComponent(t('contactSubject'));
   const body    = encodeURIComponent(msg);
   window.open('mailto:muratyk@gmail.com?subject=' + subject + '&body=' + body);
   document.getElementById('contactMsg').value = '';
 }
 
+const PRIVACY_PAGES = { tr: 'privacy.html', en: 'privacy-en.html' };
+function openFullPrivacy() { location.href = PRIVACY_PAGES[currentLang] || PRIVACY_PAGES.tr; }
 function openPrivacy()  { document.getElementById('privacyOverlay').classList.add('open'); }
 function closePrivacy() { document.getElementById('privacyOverlay').classList.remove('open'); }
 function openTerms()    { document.getElementById('termsOverlay').classList.add('open'); }
 function closeTerms()   { document.getElementById('termsOverlay').classList.remove('open'); }
 
 document.addEventListener('DOMContentLoaded', async () => {
+  if (window.Capacitor?.isNativePlatform?.()) document.body.classList.add('native');
+  if (localStorage.getItem('adFree') === null) {
+    localStorage.setItem('adFree', 'false');
+  }
+  applyStrings(); // kelime listesi yüklenirken arayüz doğru dilde görünsün
   await loadWords();
   const savedTheme = localStorage.getItem('theme') || 'gece';
   setTheme(savedTheme);
   const toggle = document.getElementById('showHelpToggle');
   if (toggle) toggle.checked = localStorage.getItem('showHelp') !== 'false';
-  document.getElementById('wordCountSetting').textContent =
-    TURKISH_WORDS.length.toLocaleString('tr') + ' kelime';
+  updateWordCount();
   ['startsWith','contains','endsWith'].forEach(id => {
     document.getElementById(id).addEventListener('input', function() {
       this.value = normalize(this.value);

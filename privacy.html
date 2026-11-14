@@ -137,6 +137,16 @@
     text-align: center;
     margin-top: 8px;
   }
+  .lang-link {
+    margin-left: auto;
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    border: 1px solid var(--border-light);
+    border-radius: 16px;
+    padding: 4px 12px;
+  }
 </style>
 </head>
 <body>
@@ -144,53 +154,56 @@
 <div class="nav">
   <a class="nav-back" href="javascript:history.back()">← Geri</a>
   <span class="nav-title">Gizlilik Politikası</span>
+  <a class="lang-link" href="privacy-en.html" onclick="location.replace(this.href);return false;" hreflang="en" lang="en">English</a>
 </div>
 
 <div class="scroll">
 
   <h1>Gizlilik Politikası</h1>
-  <p class="subtitle">Kelime Bulma Makinesi &mdash; Son güncelleme: Mayıs 2025</p>
+  <p class="subtitle">Kelime Bulma Makinesi &mdash; Son güncelleme: Kasım 2026</p>
 
   <div class="section">
     <div class="section-icon">🔒</div>
     <h2>Kısaca</h2>
-    <p>Kelime Bulma Makinesi gizliliğinize tam anlamıyla saygı duyar. Uygulama <strong>hiçbir kişisel veri toplamaz</strong>, <strong>takip etmez</strong> ve <strong>paylaşmaz</strong>.</p>
+    <p>Kelime Bulma Makinesi gizliliğinize önem verir. Uygulama <strong>kendi tarafında hiçbir kişisel veri toplamaz</strong> veya sunucularımıza göndermez. Uygulamayı ücretsiz sunabilmek için Google AdMob ile reklam gösterilir; reklamları kaldırmak isteyenler için uygulama içinden tek seferlik bir satın alma seçeneği bulunur.</p>
     <div class="badge-row">
-      <span class="badge">✓ Veri toplanmaz</span>
-      <span class="badge">✓ Reklam yok</span>
-      <span class="badge">✓ İzleme yok</span>
-      <span class="badge">✓ İnternet gerekmez</span>
+      <span class="badge">✓ Kişisel veri toplanmaz</span>
+      <span class="badge">📢 Reklam (Google AdMob)</span>
+      <span class="badge">💳 Reklamsız satın alma seçeneği</span>
+      <span class="badge">📴 Kelime arama çevrimdışı çalışır</span>
     </div>
   </div>
 
   <div class="section">
     <div class="section-icon">📋</div>
     <h2>Toplanan Veriler</h2>
-    <p>Uygulama herhangi bir kişisel veri toplamaz. Girdiğiniz harfler ve arama sonuçları yalnızca cihazınızın belleğinde işlenir; hiçbir sunucuya, üçüncü tarafa veya harici sisteme gönderilmez.</p>
+    <p>Uygulama kendisi herhangi bir kişisel veri toplamaz. Girdiğiniz harfler ve arama sonuçları yalnızca cihazınızın belleğinde işlenir; hiçbir sunucuya gönderilmez. Ancak uygulamada kullanılan üçüncü taraf hizmetler (aşağıdaki "Reklamlar ve Satın Alma" bölümünde açıklanan Google AdMob ve RevenueCat), reklam gösterimi ve satın alma işlemleri için kendi amaçlarına yönelik sınırlı teknik verileri (reklam kimliği, cihaz bilgisi, satın alma bilgisi) işleyebilir.</p>
   </div>
 
   <div class="section">
     <div class="section-icon">💾</div>
     <h2>Yerel Depolama</h2>
-    <p>Uygulama yalnızca tercihlerinizi (tema seçimi ve açıklama gösterme ayarı) cihazınızdaki yerel depolamada (localStorage) saklar. Bu veriler yalnızca sizin cihazınızda kalır ve dışarıya aktarılmaz. Uygulamayı kaldırdığınızda bu veriler de silinir.</p>
+    <p>Uygulama tercihlerinizi (tema seçimi, sözlük/arayüz dili (Türkçe veya İngilizce), açıklama gösterme ayarı ve reklamsız sürüm durumu) cihazınızdaki yerel depolamada (localStorage) saklar. Bu veriler cihazınızda kalır ve uygulamayı kaldırdığınızda silinir.</p>
   </div>
 
   <div class="section">
     <div class="section-icon">🌐</div>
     <h2>İnternet Bağlantısı</h2>
-    <p>Kelime Bulma Makinesi internet bağlantısı gerektirmez. Tüm kelime listesi uygulamanın içinde yer alır ve çevrimdışı çalışır. İsteğe bağlı olarak bir kelimeye dokunduğunuzda TDK'nın herkese açık sözlüğünden anlam getirilebilir; bu istek yalnızca ilgili kelimeyi içerir ve kullanıcıya ait hiçbir bilgi iletilmez.</p>
+    <p>Kelime arama, harflerden kelime bulma ve puanlama tamamen çevrimdışı çalışır; Türkçe ve İngilizce kelime listeleri uygulamanın içinde yer alır. Reklamların yüklenmesi ve satın alma işlemleri için internet bağlantısı gerekir.</p>
+    <p style="margin-top:12px">İsteğe bağlı olarak bir kelimeye dokunduğunuzda anlamı internetten getirilir: Türkçe kelimeler için TDK'nın herkese açık sözlüğü, İngilizce kelimeler için herkese açık <strong>Free Dictionary API</strong> (<a class="contact-link" href="https://dictionaryapi.dev" target="_blank" rel="noopener">dictionaryapi.dev</a>) kullanılır. Bu isteklerde yalnızca aranan kelime gönderilir; kullanıcıya ait hiçbir kişisel veri iletilmez.</p>
   </div>
 
   <div class="section">
     <div class="section-icon">📢</div>
-    <h2>Reklamlar ve Analitik</h2>
-    <p>Uygulamada reklam, analitik SDK veya herhangi bir üçüncü taraf izleme kütüphanesi bulunmamaktadır.</p>
+    <h2>Reklamlar ve Satın Alma</h2>
+    <p>Uygulamanın geliştirilmesini ve ücretsiz kalabilmesini sağlamak için <strong>Google AdMob</strong> reklam ağı kullanılır. AdMob, reklam gösterebilmek için reklam kimliği (Advertising ID) ve cihazla ilgili sınırlı teknik verileri işleyebilir. Avrupa Ekonomik Alanı, İngiltere ve İsviçre'deki kullanıcılara uygulama ilk açıldığında Google'ın onay (rıza) formu gösterilir; tercihinizi dilediğiniz zaman <strong>Ayarlar → Reklam Rıza Tercihleri</strong>'nden değiştirebilirsiniz. Google'ın veri işleme uygulamaları hakkında bilgi için: <a class="contact-link" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
+    <p style="margin-top:12px">Reklamları tamamen kaldırmak isteyenler, Ayarlar bölümünden tek seferlik bir satın alma yapabilir. Satın almalar Google Play Faturalandırma altyapısı ve satın alma yönetimi için kullandığımız <strong>RevenueCat</strong> aracılığıyla işlenir; bu sırada RevenueCat anonim bir kullanıcı/cihaz kimliği ve satın alma bilgilerinizi işler. Kredi kartı gibi ödeme bilgileriniz uygulama veya geliştirici tarafından hiçbir zaman görülmez; doğrudan Google Play tarafından işlenir.</p>
   </div>
 
   <div class="section">
     <div class="section-icon">👶</div>
     <h2>Çocukların Gizliliği</h2>
-    <p>Uygulama hiçbir kişisel veri toplamadığından her yaştan kullanıcı için güvenlidir.</p>
+    <p>Uygulama çocuklara yönelik olarak tasarlanmamıştır ve bilerek çocuklardan kişisel veri toplamaz. Uygulamada reklam gösterildiğinden, 13 yaşından küçük kullanıcıların uygulamayı bir ebeveyn gözetiminde kullanması önerilir.</p>
   </div>
 
   <div class="section">
