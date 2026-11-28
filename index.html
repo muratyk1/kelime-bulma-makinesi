@@ -182,6 +182,39 @@
   .legal-body h2 { font-size:18px; font-weight:700; color:var(--text); margin:20px 0 10px; }
   .legal-body h2:first-child { margin-top:0; }
   .legal-body p { margin-bottom:12px; }
+
+  /* MODE SWITCHER */
+  .mode-seg { display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; background:var(--bg3); border:1px solid var(--border-light); border-radius:var(--radius); margin-bottom:16px; }
+  .mode-opt { height:38px; border:none; border-radius:var(--radius-sm); background:none; color:var(--text2); font-size:14px; font-weight:600; cursor:pointer; transition:background .15s,color .15s; }
+  .mode-opt.active { background:var(--accent); color:#fff; }
+  body:not([data-mode="solver"]) #solverPane { display:none; }
+  body[data-mode="solver"] #finderPane { display:none; }
+
+  /* 5-LETTER SOLVER
+     Tile colors are fixed (not theme variables) so the three states look the
+     same and stay readable on every theme, dark and light. */
+  .solver-grid { display:flex; flex-direction:column; gap:6px; align-items:center; margin-bottom:14px; }
+  .solver-row { display:grid; grid-template-columns:repeat(5, 52px); gap:6px; }
+  .tile { width:52px; height:52px; border-radius:8px; border:2px solid var(--border); background:var(--bg3); color:var(--text); font-size:24px; font-weight:700; text-align:center; text-transform:uppercase; outline:none; caret-color:transparent; -webkit-appearance:none; padding:0; cursor:pointer; transition:background .12s,border-color .12s; }
+  .tile:focus { border-color:var(--accent); }
+  .tile.st-0 { background:#5f6670; border-color:#5f6670; color:#fff; }
+  .tile.st-1 { background:#e0b53a; border-color:#e0b53a; color:#1b1b1b; }
+  .tile.st-2 { background:#2f9e4f; border-color:#2f9e4f; color:#fff; }
+  .tile.st-0:focus, .tile.st-1:focus, .tile.st-2:focus { box-shadow:0 0 0 2px var(--accent); }
+  .solver-legend { display:flex; justify-content:center; gap:14px; font-size:12px; color:var(--text2); margin-bottom:12px; flex-wrap:wrap; }
+  .solver-legend i { display:inline-block; width:12px; height:12px; border-radius:3px; vertical-align:-1px; margin-right:5px; }
+  .btn-row-3 { grid-template-columns:1fr 1fr 1fr; }
+  .btn-secondary { background:var(--bg4); color:var(--text); border:1px solid var(--border-light); }
+  .solver-count { font-size:15px; font-weight:600; color:var(--text); padding:4px 0 2px; }
+  .help-card { padding:10px 14px; }
+  .help-card summary { display:flex; align-items:center; gap:8px; cursor:pointer; list-style:none; }
+  .help-card summary::-webkit-details-marker { display:none; }
+  .help-card summary h3 { flex:1; font-size:15px; font-weight:600; color:var(--text); }
+  .help-card-icon { font-size:16px; line-height:1; }
+  .help-card-chevron { color:var(--text3); font-size:20px; line-height:1; transition:transform .2s; }
+  .help-card[open] .help-card-chevron { transform:rotate(90deg); }
+  .help-card p { font-size:13px; color:var(--text2); line-height:1.6; margin-top:8px; }
+  .show-all-btn { width:100%; margin-top:12px; height:44px; border-radius:var(--radius-sm); border:1px solid var(--accent); background:none; color:var(--accent); font-size:15px; font-weight:600; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -195,6 +228,33 @@
 
 <!-- MAIN SCROLL -->
 <div class="scroll" id="mainScroll">
+  <div class="mode-seg" role="tablist">
+    <button class="mode-opt" data-mode="finder" role="tab" onclick="setMode('finder')" data-i18n="modeFinder">Kelime Bul</button>
+    <button class="mode-opt" data-mode="solver" role="tab" onclick="setMode('solver')" data-i18n="modeSolver">5 Harf Çözücü</button>
+  </div>
+
+  <!-- 5 HARF ÇÖZÜCÜ -->
+  <div id="solverPane">
+    <div id="solverHelp"></div>
+    <div class="solver-legend">
+      <span><i style="background:#5f6670"></i><span data-i18n="legendGray">Yok</span></span>
+      <span><i style="background:#e0b53a"></i><span data-i18n="legendYellow">Var, başka yerde</span></span>
+      <span><i style="background:#2f9e4f"></i><span data-i18n="legendGreen">Doğru yer</span></span>
+    </div>
+    <div class="solver-grid" id="solverGrid"></div>
+    <div class="input-group">
+      <input id="solverExclude" class="field field-small" type="text" data-i18n-ph="excludePh" placeholder="Hariç harfler (isteğe bağlı)" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="onExcludeInput()">
+    </div>
+    <div class="btn-row btn-row-3">
+      <button class="btn btn-primary" onclick="solveClick()" data-i18n="solve">Çöz</button>
+      <button class="btn btn-secondary" onclick="addSolverRow()" data-i18n="addRow">+ Satır</button>
+      <button class="btn btn-danger" onclick="clearSolver()" data-i18n="clear">Temizle</button>
+    </div>
+    <div id="solverResults"></div>
+  </div>
+
+  <!-- KELİME BUL -->
+  <div id="finderPane">
   <div class="input-group">
     <input id="lettersInput" class="field" type="text" data-i18n-ph="lettersPh" placeholder="Harfler (Joker: ?)" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" oninput="syncLetters()" onkeydown="if(event.key==='Enter')findWords()">
     <div class="filter-row">
@@ -208,6 +268,7 @@
     <button class="btn btn-danger"  onclick="clearAll()" data-i18n="clear">Temizle</button>
   </div>
   <div id="resultsArea"></div>
+  </div>
 </div>
 
 <!-- MODAL -->
@@ -532,7 +593,7 @@ document.addEventListener('DOMContentLoaded', initPurchases);
 </script>
 
 <script>
-const APP_VERSION = '1.5'; // android/app/build.gradle versionName ile aynı tutun
+const APP_VERSION = '1.6'; // android/app/build.gradle versionName ile aynı tutun
 
 // ===== Arayüz Metinleri =====
 // Statik öğeler data-i18n (textContent), data-i18n-html (innerHTML),
@@ -567,6 +628,15 @@ const STRINGS = {
     hintContainsBody: 'Kelimenin belirli harfleri içermesini istersen "İçinde" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>MNRAE</strong> ve içinde <strong>ER</strong> ise KEMER, NEMER gibi "ER" içeren kelimeler bulunur.',
     hintEndTitle: 'Sonunda Filtresi',
     hintEndBody: 'Kelimeni belirli harflerle bitirmek istersen "Sonunda" kutusunu kullan. Bu harfler eline eklenir. Örneğin elin <strong>RSTAE</strong> ve sonunda <strong>AK</strong> ise TARAK, KASNAK gibi "AK" ile biten kelimeler bulunur.',
+    modeFinder: 'Kelime Bul', modeSolver: '5 Harf Çözücü',
+    legendGray: 'Yok', legendYellow: 'Var, başka yerde', legendGreen: 'Doğru yer',
+    excludePh: 'Hariç harfler (isteğe bağlı)',
+    solve: 'Çöz', addRow: '+ Satır Ekle',
+    candidatesN: '{n} aday kelime', bestGuesses: 'EN İYİ SONRAKİ TAHMİNLER', allCandidates: 'TÜM ADAYLAR',
+    showAllN: 'Tümünü göster ({n})',
+    noCandidatesTitle: 'Aday kalmadı', noCandidatesSub: 'Renkleri kontrol edin: bir harf hem gri hem yeşil/sarı işaretlenmiş olabilir.',
+    hintSolverTitle: '5 Harf Çözücü',
+    hintSolverBody: 'Tahmin ettiğin 5 harfli kelimeyi kutulara yaz.<br>Her kutuya dokunarak rengini değiştir: <strong>gri</strong> = harf yok, <strong>sarı</strong> = var ama başka yerde, <strong>yeşil</strong> = doğru yer.<br>Liste anında daralır; en üstteki öneriler bir sonraki tahmin için en çok bilgi veren kelimelerdir.',
     secDictionary: 'Sözlük', dictLang: '🇹🇷 Sözlük Dili', wordCount: '📚 Kelime Sayısı', wordsN: '{n} kelime',
     secAppearance: 'Görünüm', showHelp: '📖 Açıklamaları Göster',
     themeGece: 'Gece', themeSiyah: 'Siyah', themeZumrut: 'Zümrüt', themeMor: 'Mor', themeGunduz: 'Gündüz',
@@ -641,6 +711,15 @@ const STRINGS = {
     hintContainsBody: 'To make words that contain certain letters, use the "Contains" box. These letters are added to your rack. For example, with <strong>MNRAE</strong> and contains <strong>ER</strong> you get EARNER, MEANER, NAMER and other words containing "ER".',
     hintEndTitle: 'Ends With',
     hintEndBody: 'To make words that end with certain letters, use the "Ends with" box. These letters are added to your rack. For example, with <strong>RSTAE</strong> and ends with <strong>ING</strong> you get STARING, RESTING, TEARING and other words ending in "ING".',
+    modeFinder: 'Word Finder', modeSolver: '5-Letter Solver',
+    legendGray: 'Not in word', legendYellow: 'Wrong spot', legendGreen: 'Right spot',
+    excludePh: 'Excluded letters (optional)',
+    solve: 'Solve', addRow: '+ Add Row',
+    candidatesN: '{n} candidates', bestGuesses: 'BEST NEXT GUESSES', allCandidates: 'ALL CANDIDATES',
+    showAllN: 'Show all ({n})',
+    noCandidatesTitle: 'No candidates left', noCandidatesSub: 'Check the colors: a letter may be marked both gray and green/yellow.',
+    hintSolverTitle: '5-Letter Solver',
+    hintSolverBody: 'Type the 5-letter word you guessed into the tiles.<br>Tap each tile to set its color: <strong>gray</strong> = not in the word, <strong>yellow</strong> = in the word but elsewhere, <strong>green</strong> = right spot.<br>The list narrows instantly; the top suggestions are the guesses that reveal the most next.',
     secDictionary: 'Dictionary', dictLang: '🇬🇧 Dictionary', wordCount: '📚 Word Count', wordsN: '{n} words',
     secAppearance: 'Appearance', showHelp: '📖 Show Tips',
     themeGece: 'Night', themeSiyah: 'Black', themeZumrut: 'Emerald', themeMor: 'Purple', themeGunduz: 'Day',
@@ -710,6 +789,8 @@ function applyStrings() {
   if (typeof renderPremiumSettings === 'function') renderPremiumSettings();
   // Sonuçlar varsa setLang() onları zaten runSearch() ile yeni dilde çizer.
   if (!currentResults.length) showEmpty('','');
+  renderSolverHelp();
+  runSolver();
 }
 
 // ===== Dil / Sözlük =====
@@ -761,6 +842,7 @@ async function setLang(lang) {
     el.value = normalize(el.value);
   });
   if (currentResults.length) runSearch();
+  refreshSolverForLang();
   applyStrings();
 }
 
@@ -860,7 +942,6 @@ function runSearch() {
   const seen = new Set();
   const matched = [];
   getActiveWords().forEach(word => {
-    if (word === 'STRIP') return;
     if (seen.has(word)) return;
     if (word.length < 2 || word.length > fullPool.length) return;
     if (swRe && !swRe.test(word)) return;
@@ -949,19 +1030,11 @@ function showEmpty(title, sub) {
     return;
   }
 
-  const card = (icon, key, extra = '') => `
-    <div class="hint-card">
-      <div class="hint-row">
-        <div class="hint-icon">${icon}</div>
-        <div class="hint-content">
-          <h3>${t(key + 'Title')}</h3>
-          <p>${t(key + 'Body')}</p>${extra}
-        </div>
-      </div>
-    </div>`;
+  const card = helpCard;
   const exampleBtn = `<button class="example-btn" onclick="tryExample()">${t('tryExample', {letters: t('exampleLetters')})}</button>`;
   area.innerHTML =
     card('📖', 'hintHow', exampleBtn) +
+    card('🟩', 'hintSolver', `<button class="example-btn" onclick="setMode('solver')">▶ ${t('modeSolver')}</button>`) +
     card('🃏', 'hintJoker') +
     card('⬅️', 'hintStart') +
     card('🔍', 'hintContains') +
@@ -1037,6 +1110,301 @@ async function fetchMeaning(word) {
   }
 }
 
+// ===== Mod Seçici =====
+function setMode(mode) {
+  if (mode !== 'finder' && mode !== 'solver') mode = 'finder';
+  document.body.dataset.mode = mode;
+  localStorage.setItem('mode', mode);
+  document.querySelectorAll('.mode-opt').forEach(b => {
+    const on = b.dataset.mode === mode;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  if (mode === 'solver') runSolver();
+}
+
+// ===== 5 Harf Çözücü =====
+// Durumlar: 0 = gri (harf yok), 1 = sarı (var, başka yerde), 2 = yeşil (doğru yer).
+// Kutular her değiştiğinde liste canlı güncellenir (runSolver); renk değişiklikleri
+// reklam sayacını artırmaz. solverCount, 5 harfi dolu bir satır için en fazla 1 kez
+// artar: satır tamamlanıp sonraki satıra geçilince, Enter'a ya da "Çöz"e basılınca
+// (countSolverRow → row.counted).
+const SOLVER_MAX_ROWS = 6;
+const SOLVER_LIST_LIMIT = 100;
+const SOLVER_BEST_LIMIT = 10;
+const SOLVER_ALPHA = { tr: /^[A-ZÇĞİÖŞÜ]$/, en: /^[A-Z]$/ };
+const SOLVER_WORD  = { tr: /^[A-ZÇĞİÖŞÜ]{5}$/, en: /^[A-Z]{5}$/ };
+let solverRows = [emptySolverRow()];
+let solverShowAll = false;
+const solverPools = {};
+
+function emptySolverRow() { return { letters: ['','','','',''], states: [0,0,0,0,0], counted: false }; }
+
+// Tek harfi aktif dile göre temizler (TR: toLocaleUpperCase('tr') ile i→İ, ı→I).
+function solverLetter(s) {
+  const chars = normalize(String(s || '')).replace(/\?/g, '').split('');
+  for (let i = chars.length - 1; i >= 0; i--) if (SOLVER_ALPHA[currentLang].test(chars[i])) return chars[i];
+  return '';
+}
+
+// Şapkalı harfler eşleştirmede düz harf sayılır (BEKÂR → BEKAR); listede asıl yazım gösterilir.
+function solverFold(w) { return w.replace(/Â/g,'A').replace(/Î/g,'İ').replace(/Û/g,'U'); }
+
+function getSolverPool() {
+  const words = getActiveWords();
+  const cached = solverPools[currentLang];
+  if (cached && cached.src === words) return cached.list;
+  const byKey = new Map();
+  words.forEach(word => {
+    if (word.length !== 5) return;
+    const key = solverFold(word);
+    if (!SOLVER_WORD[currentLang].test(key)) return;
+    const prev = byKey.get(key);
+    if (!prev || (prev.word !== key && word === key)) byKey.set(key, { word, key });
+  });
+  const list = [...byKey.values()];
+  solverPools[currentLang] = { src: words, list };
+  return list;
+}
+
+function buildSolverGrid() {
+  const grid = document.getElementById('solverGrid');
+  grid.innerHTML = solverRows.map((row, r) =>
+    '<div class="solver-row">' + row.letters.map((L, c) =>
+      `<input class="tile${L ? ' st-' + row.states[c] : ''}" data-r="${r}" data-c="${c}" value="${L}" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" aria-label="${r + 1}-${c + 1}">`
+    ).join('') + '</div>'
+  ).join('');
+}
+
+function tileAt(r, c) { return document.querySelector(`#solverGrid .tile[data-r="${r}"][data-c="${c}"]`); }
+
+function paintTile(el) {
+  const row = solverRows[+el.dataset.r], c = +el.dataset.c;
+  el.value = row.letters[c];
+  el.classList.remove('st-0', 'st-1', 'st-2');
+  if (row.letters[c]) el.classList.add('st-' + row.states[c]);
+}
+
+function focusTile(r, c) {
+  const el = tileAt(r, c);
+  if (el) el.focus();
+}
+
+function initSolverGrid() {
+  const grid = document.getElementById('solverGrid');
+  grid.addEventListener('input', e => {
+    const el = e.target;
+    if (!el.classList.contains('tile')) return;
+    const r = +el.dataset.r, c = +el.dataset.c, row = solverRows[r];
+    const L = solverLetter(el.value);
+    if (L !== row.letters[c]) row.states[c] = 0;
+    row.letters[c] = L;
+    paintTile(el);
+    if (L) {
+      if (c < 4) focusTile(r, c + 1);
+      else if (r + 1 < solverRows.length) { countSolverRow(r); focusTile(r + 1, 0); }
+      else el.blur();
+    }
+    onSolverChange();
+  });
+  grid.addEventListener('keydown', e => {
+    const el = e.target;
+    if (!el.classList.contains('tile')) return;
+    const r = +el.dataset.r, c = +el.dataset.c;
+    if (e.key === 'Enter') { e.preventDefault(); el.blur(); countSolverRow(r); runSolver(); return; }
+    if (e.key === 'Backspace' && !el.value) {
+      e.preventDefault();
+      const pr = c > 0 ? r : r - 1, pc = c > 0 ? c - 1 : 4;
+      if (pr < 0) return;
+      solverRows[pr].letters[pc] = ''; solverRows[pr].states[pc] = 0;
+      const prev = tileAt(pr, pc);
+      paintTile(prev); prev.focus();
+      onSolverChange();
+    }
+  });
+  // Dokunma: harf varsa durum döner gri → sarı → yeşil → gri.
+  grid.addEventListener('click', e => {
+    const el = e.target;
+    if (!el.classList.contains('tile')) return;
+    const row = solverRows[+el.dataset.r], c = +el.dataset.c;
+    if (!row.letters[c]) return;
+    row.states[c] = (row.states[c] + 1) % 3;
+    paintTile(el);
+    onSolverChange();
+  });
+  // Odaklanınca mevcut harf seçilsin: yeni harf yazmak eskisinin yerine geçer.
+  grid.addEventListener('focusin', e => {
+    if (e.target.classList.contains('tile')) setTimeout(() => e.target.select(), 0);
+  });
+}
+
+function onSolverChange() { solverShowAll = false; runSolver(); }
+
+function onExcludeInput() {
+  const el = document.getElementById('solverExclude');
+  el.value = [...new Set(normalize(el.value).replace(/\?/g, '').split('').filter(ch => SOLVER_ALPHA[currentLang].test(ch)))].join('');
+  onSolverChange();
+}
+
+function addSolverRow() {
+  if (solverRows.length >= SOLVER_MAX_ROWS) return;
+  countSolverRow(solverRows.length - 1); // dolu son satırdan yeni satıra geçiş
+  solverRows.push(emptySolverRow());
+  buildSolverGrid();
+  updateAddRowBtn();
+  focusTile(solverRows.length - 1, 0);
+}
+
+function updateAddRowBtn() {
+  const btn = document.querySelector('[onclick="addSolverRow()"]');
+  if (btn) { btn.disabled = solverRows.length >= SOLVER_MAX_ROWS; btn.style.opacity = btn.disabled ? '.4' : ''; }
+}
+
+function clearSolver() {
+  solverRows = [emptySolverRow()];
+  document.getElementById('solverExclude').value = '';
+  buildSolverGrid();
+  updateAddRowBtn();
+  onSolverChange();
+}
+
+// 5 harfi dolu ve daha önce sayılmamış satır için solverCount'u 1 artırır.
+function countSolverRow(r) {
+  const row = solverRows[r];
+  if (!row || row.counted || row.letters.some(L => !L)) return;
+  row.counted = true;
+  const solverCount = (parseInt(localStorage.getItem('solverCount') || '0', 10)) + 1;
+  localStorage.setItem('solverCount', String(solverCount));
+  const adFree = localStorage.getItem('adFree') === 'true';
+  if (!adFree && solverCount % 10 === 0) {
+    showInterstitialAd();
+  }
+}
+
+// "Çöz": henüz sayılmamış dolu satırları sayar (genelde yalnızca son yazılan satır).
+function solveClick() {
+  solverRows.forEach((_, r) => countSolverRow(r));
+  runSolver();
+}
+
+// Satırlardaki renklerden kısıtları çıkarır.
+// Gri harf: aynı satırda o harf yeşil/sarı değilse kelimede hiç yok; yeşil/sarıysa
+// adedi tam olarak (yeşil + sarı) olmalı. Her durumda o pozisyonda olamaz.
+function buildSolverConstraints() {
+  const green = [null, null, null, null, null];
+  const notAt = [[], [], [], [], []];
+  const min = {}, exact = {};
+  solverRows.forEach(row => {
+    const cnt = {}, gray = {};
+    row.letters.forEach((L, i) => {
+      if (!L) return;
+      const s = row.states[i];
+      if (s === 2) { green[i] = L; cnt[L] = (cnt[L] || 0) + 1; }
+      else { notAt[i].push(L); if (s === 1) cnt[L] = (cnt[L] || 0) + 1; else gray[L] = true; }
+    });
+    for (const L in cnt) min[L] = Math.max(min[L] || 0, cnt[L]);
+    for (const L in gray) exact[L] = Math.max(exact[L] ?? 0, cnt[L] || 0);
+  });
+  const excl = document.getElementById('solverExclude').value.split('').filter(Boolean);
+  excl.forEach(L => { if (!(L in min) && !(L in exact)) exact[L] = 0; });
+  return { green, notAt, min, exact };
+}
+
+function solverMatches(key, k) {
+  for (let i = 0; i < 5; i++) {
+    if (k.green[i] && key[i] !== k.green[i]) return false;
+    if (k.notAt[i].includes(key[i])) return false;
+  }
+  const cnt = {};
+  for (const ch of key) cnt[ch] = (cnt[ch] || 0) + 1;
+  for (const L in k.min) if ((cnt[L] || 0) < k.min[L]) return false;
+  for (const L in k.exact) if ((cnt[L] || 0) !== k.exact[L]) return false;
+  return true;
+}
+
+// Kalan adaylarda harflerin kaç kelimede geçtiğine göre puan; tekrar harfsizler önde.
+function rankSolverGuesses(cands) {
+  const freq = {};
+  cands.forEach(c => new Set(c.key).forEach(ch => { freq[ch] = (freq[ch] || 0) + 1; }));
+  return cands.map(c => {
+    const uniq = new Set(c.key);
+    let score = 0;
+    uniq.forEach(ch => { score += freq[ch]; });
+    return { ...c, score, unique: uniq.size === 5 };
+  }).sort((a, b) => (b.unique - a.unique) || (b.score - a.score) || a.key.localeCompare(b.key, currentLang));
+}
+
+function runSolver() {
+  const area = document.getElementById('solverResults');
+  if (!area) return;
+  const pool = getSolverPool();
+  if (!pool.length) {
+    area.innerHTML = `<div class="empty"><div class="empty-sub">${t(wordLoadFailed[currentLang] ? 'wordsLoadError' : 'loadingEllipsis')}</div></div>`;
+    return;
+  }
+  const k = buildSolverConstraints();
+  const cands = pool.filter(c => solverMatches(c.key, k));
+  if (!cands.length) {
+    area.innerHTML = `<div class="empty"><div class="empty-icon">🔍</div><div class="empty-title">${t('noCandidatesTitle')}</div><div class="empty-sub">${t('noCandidatesSub')}</div></div>`;
+    return;
+  }
+  const best = rankSolverGuesses(cands).slice(0, SOLVER_BEST_LIMIT);
+  const all = cands.map(c => c.word).sort((a, b) => a.localeCompare(b, currentLang));
+  const shown = solverShowAll ? all : all.slice(0, SOLVER_LIST_LIMIT);
+  const item = (word, marker, cls = 'word-item') =>
+    `<div class="${cls}" onclick="openModal('${word}')"><span class="word-marker">${marker}</span><span class="word-text">${word}</span></div>`;
+  let html = `<div class="solver-count">${t('candidatesN', { n: cands.length.toLocaleString(currentLang) })}</div>`;
+  html += `<div class="section-header-row"><span class="section-header">${t('bestGuesses')}</span></div><div class="word-list">`;
+  html += best.map((b, i) => item(b.word, i + 1, i === 0 ? 'word-item word-top' : 'word-item word-champion')).join('');
+  html += `</div><div class="section-header-row"><span class="section-header">${t('allCandidates')}</span></div><div class="word-list">`;
+  html += shown.map(w => item(w, '·')).join('');
+  html += '</div>';
+  if (all.length > shown.length) {
+    html += `<button class="show-all-btn" onclick="solverShowAll=true;runSolver()">${t('showAllN', { n: all.length.toLocaleString(currentLang) })}</button>`;
+  }
+  area.innerHTML = html;
+}
+
+function renderSolverHelp() {
+  const box = document.getElementById('solverHelp');
+  if (!box) return;
+  box.innerHTML = localStorage.getItem('showHelp') === 'false' ? '' : helpCard('🟩', 'hintSolver');
+}
+
+// ===== Açılır/Kapanır Açıklama Kartları =====
+// Her kartın durumu localStorage 'helpOpen_<key>' anahtarında saklanır.
+// İlk kullanımda (kayıt yoksa) açık gelir; kullanıcı değiştirene kadar son durum korunur.
+// Aynı kart iki ekranda da varsa (hintSolver) ikisi birlikte açılıp kapanır.
+function isHelpOpen(key) { return localStorage.getItem('helpOpen_' + key) !== 'false'; }
+
+function onHelpToggle(el) {
+  const key = el.dataset.help;
+  if (isHelpOpen(key) === el.open) return; // ilk çizimdeki toggle olayı: değişiklik yok
+  localStorage.setItem('helpOpen_' + key, el.open ? 'true' : 'false');
+  document.querySelectorAll(`details[data-help="${key}"]`).forEach(d => { if (d !== el) d.open = el.open; });
+}
+
+function helpCard(icon, key, extra = '') {
+  return `
+    <details class="hint-card help-card" data-help="${key}"${isHelpOpen(key) ? ' open' : ''} ontoggle="onHelpToggle(this)">
+      <summary><span class="help-card-icon">${icon}</span><h3>${t(key + 'Title')}</h3><span class="help-card-chevron">›</span></summary>
+      <p>${t(key + 'Body')}</p>${extra}
+    </details>`;
+}
+
+// Dil değişince kutulardaki harfler yeni alfabeye göre yeniden temizlenir.
+function refreshSolverForLang() {
+  solverRows.forEach(row => row.letters.forEach((L, i) => {
+    const n = solverLetter(L);
+    if (n !== L) { row.letters[i] = n; row.states[i] = 0; }
+  }));
+  const ex = document.getElementById('solverExclude');
+  ex.value = [...new Set(ex.value.split('').map(solverLetter).filter(Boolean))].join('');
+  buildSolverGrid();
+  solverShowAll = false;
+  runSolver();
+}
+
 function openSettings()  { document.getElementById('settingsOverlay').classList.add('open'); }
 function closeSettings() { document.getElementById('settingsOverlay').classList.remove('open'); }
 
@@ -1051,6 +1419,7 @@ function setTheme(name) {
 function toggleHelp(checked) {
   localStorage.setItem('showHelp', checked ? 'true' : 'false');
   if (!currentResults.length) showEmpty('','');
+  renderSolverHelp();
 }
 
 function sendContact() {
@@ -1074,8 +1443,12 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (localStorage.getItem('adFree') === null) {
     localStorage.setItem('adFree', 'false');
   }
+  initSolverGrid();
+  buildSolverGrid();
+  setMode(localStorage.getItem('mode') || 'finder');
   applyStrings(); // kelime listesi yüklenirken arayüz doğru dilde görünsün
   await loadWords();
+  runSolver();
   const savedTheme = localStorage.getItem('theme') || 'gece';
   setTheme(savedTheme);
   const toggle = document.getElementById('showHelpToggle');
