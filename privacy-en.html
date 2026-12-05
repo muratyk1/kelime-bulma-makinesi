@@ -160,7 +160,7 @@
 <div class="scroll">
 
   <h1>Privacy Policy</h1>
-  <p class="subtitle">Word Finder (Kelime Bulma Makinesi) &mdash; Last updated: November 2026</p>
+  <p class="subtitle">Word Finder (Kelime Bulma Makinesi) &mdash; Last updated: December 2026</p>
 
   <div class="section">
     <div class="section-icon">🔒</div>
@@ -196,8 +196,8 @@
   <div class="section">
     <div class="section-icon">📢</div>
     <h2>Ads and Purchases</h2>
-    <p>The <strong>Google AdMob</strong> ad network is used to support the app's development and keep it free. To show ads, AdMob may process the Advertising ID and limited technical data about your device. Users in the European Economic Area, the United Kingdom and Switzerland are shown Google's consent form when they first open the app; you can change your choice at any time under <strong>Settings → Ad Consent Preferences</strong>. For information about how Google processes data, see: <a class="contact-link" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
-    <p style="margin-top:12px">If you want to remove ads completely, you can make a one-time purchase in Settings. Purchases are processed through Google Play Billing and <strong>RevenueCat</strong>, which we use to manage purchases; during this process RevenueCat processes an anonymous user/device ID and your purchase information. Payment details such as your credit card are never seen by the app or the developer; they are handled directly by Google Play.</p>
+    <p>The <strong>Google AdMob</strong> ad network is used to support the app's development and keep it free. To show ads, AdMob may process the advertising identifier (the Advertising ID on Android; on iOS, the IDFA only if you allow tracking) and limited technical data about your device. Users in the European Economic Area, the United Kingdom and Switzerland are shown Google's consent form when they first open the app; you can change your choice at any time under <strong>Settings → Ad Consent Preferences</strong>. For information about how Google processes data, see: <a class="contact-link" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
+    <p style="margin-top:12px">If you want to remove ads completely, you can make a one-time purchase in Settings. Purchases are processed through <span data-android="Google Play Billing" data-ios="the App Store (Apple)">Google Play (Android) or the App Store (iOS)</span> and <strong>RevenueCat</strong>, which we use to manage purchases; during this process RevenueCat processes an anonymous user/device ID and your purchase information. Payment details such as your credit card are never seen by the app or the developer; they are handled directly by <span data-android="Google Play" data-ios="Apple">Google Play (Android) or Apple (iOS)</span>.</p>
   </div>
 
   <div class="section">
@@ -223,5 +223,15 @@
 
 </div>
 
+<script>
+// In a browser (web) the neutral text naming both stores stays; inside the app
+// the payment provider is shown for the platform (data-ios / data-android).
+(function () {
+  var c = window.Capacitor;
+  var p = c && c.getPlatform ? c.getPlatform() : 'web';
+  if (p !== 'ios' && p !== 'android') return;
+  document.querySelectorAll('[data-' + p + ']').forEach(function (el) { el.textContent = el.getAttribute('data-' + p); });
+})();
+</script>
 </body>
 </html>

@@ -160,7 +160,7 @@
 <div class="scroll">
 
   <h1>Gizlilik Politikası</h1>
-  <p class="subtitle">Kelime Bulma Makinesi &mdash; Son güncelleme: Kasım 2026</p>
+  <p class="subtitle">Kelime Bulma Makinesi &mdash; Son güncelleme: Aralık 2026</p>
 
   <div class="section">
     <div class="section-icon">🔒</div>
@@ -196,8 +196,8 @@
   <div class="section">
     <div class="section-icon">📢</div>
     <h2>Reklamlar ve Satın Alma</h2>
-    <p>Uygulamanın geliştirilmesini ve ücretsiz kalabilmesini sağlamak için <strong>Google AdMob</strong> reklam ağı kullanılır. AdMob, reklam gösterebilmek için reklam kimliği (Advertising ID) ve cihazla ilgili sınırlı teknik verileri işleyebilir. Avrupa Ekonomik Alanı, İngiltere ve İsviçre'deki kullanıcılara uygulama ilk açıldığında Google'ın onay (rıza) formu gösterilir; tercihinizi dilediğiniz zaman <strong>Ayarlar → Reklam Rıza Tercihleri</strong>'nden değiştirebilirsiniz. Google'ın veri işleme uygulamaları hakkında bilgi için: <a class="contact-link" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
-    <p style="margin-top:12px">Reklamları tamamen kaldırmak isteyenler, Ayarlar bölümünden tek seferlik bir satın alma yapabilir. Satın almalar Google Play Faturalandırma altyapısı ve satın alma yönetimi için kullandığımız <strong>RevenueCat</strong> aracılığıyla işlenir; bu sırada RevenueCat anonim bir kullanıcı/cihaz kimliği ve satın alma bilgilerinizi işler. Kredi kartı gibi ödeme bilgileriniz uygulama veya geliştirici tarafından hiçbir zaman görülmez; doğrudan Google Play tarafından işlenir.</p>
+    <p>Uygulamanın geliştirilmesini ve ücretsiz kalabilmesini sağlamak için <strong>Google AdMob</strong> reklam ağı kullanılır. AdMob, reklam gösterebilmek için reklam kimliği (Android'de Advertising ID; iOS'ta IDFA, yalnızca izleme izni verirseniz) ve cihazla ilgili sınırlı teknik verileri işleyebilir. Avrupa Ekonomik Alanı, İngiltere ve İsviçre'deki kullanıcılara uygulama ilk açıldığında Google'ın onay (rıza) formu gösterilir; tercihinizi dilediğiniz zaman <strong>Ayarlar → Reklam Rıza Tercihleri</strong>'nden değiştirebilirsiniz. Google'ın veri işleme uygulamaları hakkında bilgi için: <a class="contact-link" href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>.</p>
+    <p style="margin-top:12px">Reklamları tamamen kaldırmak isteyenler, Ayarlar bölümünden tek seferlik bir satın alma yapabilir. Satın almalar <span data-android="Google Play Faturalandırma" data-ios="App Store (Apple)">Google Play (Android) veya App Store (iOS)</span> altyapısı ve satın alma yönetimi için kullandığımız <strong>RevenueCat</strong> aracılığıyla işlenir; bu sırada RevenueCat anonim bir kullanıcı/cihaz kimliği ve satın alma bilgilerinizi işler. Kredi kartı gibi ödeme bilgileriniz uygulama veya geliştirici tarafından hiçbir zaman görülmez; doğrudan <span data-android="Google Play" data-ios="Apple">Google Play (Android) veya Apple (iOS)</span> tarafından işlenir.</p>
   </div>
 
   <div class="section">
@@ -223,5 +223,15 @@
 
 </div>
 
+<script>
+// Tarayıcıda (web) iki mağazayı da anan nötr metin kalır; uygulama içinde
+// ödeme sağlayıcısı platforma göre gösterilir (data-ios / data-android).
+(function () {
+  var c = window.Capacitor;
+  var p = c && c.getPlatform ? c.getPlatform() : 'web';
+  if (p !== 'ios' && p !== 'android') return;
+  document.querySelectorAll('[data-' + p + ']').forEach(function (el) { el.textContent = el.getAttribute('data-' + p); });
+})();
+</script>
 </body>
 </html>
